@@ -1,0 +1,51 @@
+{
+  "id": "F5",
+  "title": "F5 NAT 예외 규칙 누락",
+  "summary": "지사1 라우터(br1-r)의 nat postrouting 체인을 비우고 masquerade만 남겨 사설 대역 대상 return 예외를 없앤다. 터널이 정상일 때는 사설 트래픽이 gre-hq로 나가므로 증상이 거의 보이지 않는다. 증상은 터널 경로가 실패해 사설 대역이 eth1로 나갈 때 NAT되는 것이다. 이를 관찰하기 위해 프로브는 임시로 10.1.30.10/32 경로를 ISP로 넣고 tcpdump로 eth1 출력 패킷의 출발지를 본 뒤 경로를 지운다. 관찰되지 않으면 \"관찰되지 않음\"으로 기록한다.",
+  "inject": [
+    {
+      "node": "br1-r",
+      "cmd": "nft flush chain ip nat postrouting && nft add rule ip nat postrouting oifname eth1 masquerade"
+    }
+  ],
+  "recover": [
+    {
+      "node": "br1-r",
+      "cmd": "nft flush ruleset && nft -f /lab/nftables.conf"
+    }
+  ],
+  "probes": [
+    {
+      "name": "br1-r NAT 예외 규칙",
+      "node": "br1-r",
+      "cmd": "nft list chain ip nat postrouting",
+      "expectContains": "return"
+    },
+    {
+      "name": "eth1 출력 패킷 출발지(터널 실패 가정)",
+      "node": "br1-r",
+      "cmd": "ip route replace 10.1.30.10/32 via 198.51.100.5 dev eth1; (timeout 6 tcpdump -l -ni eth1 -c 2 icmp 2>&1 &); sleep 1; ping -c 2 -W 1 -I 10.2.10.1 10.1.30.10 >/dev/null 2>&1; sleep 3; ip route del 10.1.30.10/32 via 198.51.100.5 dev eth1",
+      "expectContains": "10.2.10.1 > 10.1.30.10",
+      "expectNotContains": "198.51.100.6 > 10.1.30.10"
+    },
+    {
+      "name": "지사1-본사 ping (통제: 장애 중에도 통과)",
+      "node": "br1-h10",
+      "cmd": "ping -c 3 -W 2 10.1.10.10",
+      "expectContains": "0% packet loss"
+    }
+  ],
+  "staticFault": {
+    "edits": [
+      {
+        "file": "devices/br1-r/nftables.conf",
+        "find": "    oifname \"eth1\" ip daddr { 10.0.0.0/8, 172.16.0.0/12 } return\n",
+        "replace": ""
+      }
+    ],
+    "expectCheck": "natExemption"
+  },
+  "rootCause": "masquerade 앞의 사설 대역 return 예외가 없어, 터널 경로가 아닌 eth1로 나가는 사설 대역 트래픽이 공인 주소로 변환된다. 정상 경로(gre-hq)에서는 드러나지 않다가 터널 장애 시 내부 주소 체계가 어긋난다.",
+  "fix": "사설 대역(10.0.0.0/8, 172.16.0.0/12) 대상 return 규칙을 masquerade 앞에 복원한다.",
+  "prevention": "NAT 예외를 VPN 대상 대역 기준으로 템플릿화하고 정적 검증(natExemption)으로 누락을 차단한다. 터널 경로 실패 시 eth1로 나가는 사설 대역을 차단하는 정책도 둔다."
+}

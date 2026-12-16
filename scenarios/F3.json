@@ -1,0 +1,68 @@
+{
+  "id": "F3",
+  "title": "F3 IPsec PSK 불일치",
+  "summary": "지사2 라우터(br2-r)의 사전공유키를 labonly-psk-WRONG으로 바꾸고 swanctl --load-all 후 기존 SA를 종료한 뒤, 본사에서 재협상을 시도한다(실패해야 함). 기존 SA를 끊지 않으면 재키잉 전까지 장애가 드러나지 않으므로 종료 단계가 필수다. 재시도 후 sleep 15로 결과를 기다린다. 주의: ESP SA가 없으면 transport 정책이 사라져 GRE가 평문으로 계속 흐를 수 있어 ping은 통과할 수 있다. 이 시나리오의 증상은 연결 단절이 아니라 SA 부재(암호화 상실)이며, ping 프로브는 통제용이다.",
+  "inject": [
+    {
+      "node": "br2-r",
+      "cmd": "sed -i 's/labonly-psk-hq-br2/labonly-psk-WRONG/' /etc/swanctl/swanctl.conf && swanctl --load-all"
+    },
+    {
+      "node": "br2-r",
+      "cmd": "swanctl --terminate --ike to-hq || true"
+    },
+    {
+      "node": "hq-r",
+      "cmd": "swanctl --initiate --child gre-br2 || true; sleep 15"
+    }
+  ],
+  "recover": [
+    {
+      "node": "br2-r",
+      "cmd": "sed -i 's/labonly-psk-WRONG/labonly-psk-hq-br2/' /etc/swanctl/swanctl.conf && swanctl --load-all"
+    },
+    {
+      "node": "hq-r",
+      "cmd": "swanctl --initiate --child gre-br2 || true; sleep 15"
+    }
+  ],
+  "probes": [
+    {
+      "name": "hq-r to-br2 IKE SA",
+      "node": "hq-r",
+      "cmd": "swanctl --list-sas | grep to-br2",
+      "expectContains": "ESTABLISHED"
+    },
+    {
+      "name": "br2-r to-hq IKE SA",
+      "node": "br2-r",
+      "cmd": "swanctl --list-sas",
+      "expectContains": "ESTABLISHED"
+    },
+    {
+      "name": "hq-r xfrm 상태(지사2 ESP)",
+      "node": "hq-r",
+      "cmd": "ip xfrm state",
+      "expectContains": "198.51.100.10"
+    },
+    {
+      "name": "본사-지사2 ping (통제: 장애 중에도 통과할 수 있음)",
+      "node": "hq-h10",
+      "cmd": "ping -c 3 -W 2 10.3.10.10",
+      "expectContains": "0% packet loss"
+    }
+  ],
+  "staticFault": {
+    "edits": [
+      {
+        "file": "devices/br2-r/swanctl.conf",
+        "find": "secret = labonly-psk-hq-br2",
+        "replace": "secret = labonly-psk-WRONG"
+      }
+    ],
+    "expectCheck": "ipsecPeerMatch"
+  },
+  "rootCause": "양 끝의 PSK가 달라 IKE_AUTH가 AUTH_FAILED로 실패한다. 기존 SA를 종료한 뒤에는 재협상이 성공하지 못해 ESP SA가 만들어지지 않고 터널이 암호화되지 않는다.",
+  "fix": "br2-r의 secret을 hq-r과 같은 값으로 되돌리고 swanctl --load-all 후 SA를 다시 개시한다.",
+  "prevention": "키는 한 곳에서 생성해 양 끝에 배포하고, 정적 검증(ipsecPeerMatch)과 SA 상태 모니터링(swanctl --list-sas)을 변경 절차에 포함한다."
+}

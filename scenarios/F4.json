@@ -1,0 +1,56 @@
+{
+  "id": "F4",
+  "title": "F4 ACL 규칙 순서 오류",
+  "summary": "본사 라우터(hq-r) forward 체인에서 vlan10 -> 서버망(10.1.30.0/24) tcp 80/443 허용 규칙과 서버망 차단 규칙의 순서를 바꿔 허용 규칙을 가린다. 체인을 비우고 순서를 바꿔 다시 넣는다. 기준선에서 hq-h10 -> hq-srv30 ICMP는 설계상 차단이므로 프로브는 tcp 80(hq-srv30에 nc 리스너를 띄움)과 hq-h20의 ping을 쓴다. 복구는 /lab/nftables.conf 전체 재적용.",
+  "inject": [
+    {
+      "node": "hq-r",
+      "cmd": "nft flush chain ip filter forward && nft add rule ip filter forward ct state established,related accept && nft add rule ip filter forward iifname vlan10 ip daddr 10.1.30.0/24 drop && nft add rule ip filter forward iifname vlan10 ip daddr 10.1.30.0/24 tcp dport { 80, 443 } accept && nft add rule ip filter forward iifname vlan20 ip daddr 10.1.99.0/24 drop && nft add rule ip filter forward iifname vlan10 accept && nft add rule ip filter forward iifname vlan20 accept && nft add rule ip filter forward iifname vlan30 accept && nft add rule ip filter forward iifname vlan99 accept && nft add rule ip filter forward iifname gre-br1 accept && nft add rule ip filter forward iifname gre-br2 accept"
+    }
+  ],
+  "recover": [
+    {
+      "node": "hq-r",
+      "cmd": "nft flush ruleset && nft -f /lab/nftables.conf"
+    }
+  ],
+  "probes": [
+    {
+      "name": "hq-srv30 tcp 80 리스너 준비",
+      "node": "hq-srv30",
+      "cmd": "ps | grep -q \"[n]c -l -p 80\" || (nohup sh -c \"while true; do nc -l -p 80 >/dev/null 2>&1; done\" >/dev/null 2>&1 &); echo listener-ready",
+      "expectContains": "listener-ready"
+    },
+    {
+      "name": "hq-h10 -> hq-srv30 tcp 80",
+      "node": "hq-h10",
+      "cmd": "echo hi | nc -w 3 10.1.30.10 80 >/dev/null 2>&1 && echo TCP80_OPEN || echo TCP80_BLOCKED",
+      "expectContains": "TCP80_OPEN"
+    },
+    {
+      "name": "hq-h20 -> hq-srv30 ping (통제: 장애 중에도 통과)",
+      "node": "hq-h20",
+      "cmd": "ping -c 3 -W 2 10.1.30.10",
+      "expectContains": "0% packet loss"
+    },
+    {
+      "name": "hq-r forward 체인 첫 서버망 규칙",
+      "node": "hq-r",
+      "cmd": "nft list chain ip filter forward | grep \"daddr 10.1.30.0/24\" | head -n 1",
+      "expectContains": "tcp dport"
+    }
+  ],
+  "staticFault": {
+    "edits": [
+      {
+        "file": "devices/hq-r/nftables.conf",
+        "find": "    iifname \"vlan10\" ip daddr 10.1.30.0/24 tcp dport { 80, 443 } accept\n    iifname \"vlan10\" ip daddr 10.1.30.0/24 drop\n",
+        "replace": "    iifname \"vlan10\" ip daddr 10.1.30.0/24 drop\n    iifname \"vlan10\" ip daddr 10.1.30.0/24 tcp dport { 80, 443 } accept\n"
+      }
+    ],
+    "expectCheck": "aclOrder"
+  },
+  "rootCause": "nftables는 규칙을 위에서 아래로 처음 일치하는 것만 적용한다. 서버망 전체 drop 규칙이 tcp 80/443 허용 규칙보다 앞에 놓여 허용 규칙이 도달하지 못해 사용자망(vlan10)의 웹 접근이 차단되었다.",
+  "fix": "허용 규칙을 차단 규칙 앞으로 되돌려 설정 전체를 다시 적용한다(nft flush ruleset && nft -f).",
+  "prevention": "좁은 허용 규칙을 넓은 차단 규칙보다 먼저 두는 순서를 규칙으로 정하고, 정적 검증(aclOrder)과 nft -a list chain 비교를 변경 절차에 넣는다."
+}
