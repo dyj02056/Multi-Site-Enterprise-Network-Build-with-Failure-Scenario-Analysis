@@ -1,0 +1,6 @@
+# 03. 구현 로그
+
+- 2026-12-16 워크트리 `feat-network-lab`(브랜치 worktree-feat-network-lab) 생성: 질문 없이 추천값 적용.
+- 판단: Exec/ProbeResult/Evidence 는 `harness/types.ts`(타입 전용)로 분리(02-analysis-design).
+- 판단: `.gitattributes` `* text=auto eol=lf`, loadLabConfig는 CRLF를 LF로 정규화(Windows에서 다중행 치환 안정화).
+- Task 1 완료: 스켈레톤+스모크 (6c99469), 리뷰 통과. 남은 사항: Playwright 브라우저 미설치(Task 7에서 설치).
