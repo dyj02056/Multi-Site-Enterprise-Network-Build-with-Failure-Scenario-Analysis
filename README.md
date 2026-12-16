@@ -130,9 +130,17 @@ git add monitor-evidence && git commit -m "monitor-evidence: codespaces run"
   <img src="public/images/flow.svg" alt="진행 순서: 설정 작성, 자동 검증, 가상망 실행, 장애 주입, 결과 포털" width="100%" />
 </p>
 
-## 🧱 사용 기술
+## 🧱 사용 기술 · 오픈소스
 
-`containerlab` · `FRRouting(OSPF)` · `strongSwan(IPsec)` · `nftables(NAT·ACL)` · `Next.js 16` · `TypeScript` · `Vitest` · `Playwright` · `Vercel`
+| 구분 | 기술 |
+|---|---|
+| **🖥️ 웹 포털** | <img src="https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js" /> <img src="https://img.shields.io/badge/React_19-61DAFB?style=for-the-badge&logo=react&logoColor=white" alt="React" /> <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" /> <img src="https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Vercel" /> |
+| **🧪 테스트·도구** | <img src="https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white" alt="Vitest" /> <img src="https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge&logo=playwright&logoColor=white" alt="Playwright" /> <img src="https://img.shields.io/badge/tsx-3178C6?style=for-the-badge&logo=tsnode&logoColor=white" alt="tsx" /> <img src="https://img.shields.io/badge/Node.js-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" /> |
+| **🌐 가상망 랩** | <img src="https://img.shields.io/badge/containerlab-0B6EFD?style=for-the-badge&logo=containerlab&logoColor=white" alt="containerlab" /> <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" /> <img src="https://img.shields.io/badge/Alpine_Linux-0D597F?style=for-the-badge&logo=alpinelinux&logoColor=white" alt="Alpine Linux" /> <img src="https://img.shields.io/badge/GitHub_Codespaces-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Codespaces" /> |
+| **🔧 오픈소스 네트워크 스택** | <img src="https://img.shields.io/badge/FRRouting_(OSPF)-E6522C?style=for-the-badge&logo=linux&logoColor=white" alt="FRRouting" /> <img src="https://img.shields.io/badge/strongSwan_(IPsec)-E8453C?style=for-the-badge&logo=strongswan&logoColor=white" alt="strongSwan" /> <img src="https://img.shields.io/badge/nftables_(NAT·ACL)-FCC624?style=for-the-badge&logo=linux&logoColor=white" alt="nftables" /> <img src="https://img.shields.io/badge/iproute2-FCC624?style=for-the-badge&logo=linux&logoColor=white" alt="iproute2" /> |
+| **📡 관제** | <img src="https://img.shields.io/badge/net--snmp-555555?style=for-the-badge&logo=linux&logoColor=white" alt="net-snmp" /> <img src="https://img.shields.io/badge/softflowd_(NetFlow)-555555?style=for-the-badge&logo=linux&logoColor=white" alt="softflowd" /> <img src="https://img.shields.io/badge/nfdump-555555?style=for-the-badge&logo=linux&logoColor=white" alt="nfdump" /> <img src="https://img.shields.io/badge/tcpdump-555555?style=for-the-badge&logo=linux&logoColor=white" alt="tcpdump" /> |
+
+> 모두 오픈소스이며 별도 라이선스 비용이 없습니다. 장비 설정 문법은 Cisco IOS가 아니라 FRRouting(vtysh)·swanctl·nftables 기준입니다.
 
 ## 빠른 시작
 
