@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { runScenario, type Exec } from './runner';
 import { dockerExec } from './docker';
+import { parseArgs } from './args';
 import type { Scenario } from '../src/lib/scenario';
 
 const base: Scenario = {
@@ -110,6 +111,35 @@ describe('runScenario', () => {
     expect(ev.ranAt).toBe('2026-01-02T03:04:05.000Z');
     expect(ev.env).toBe('test');
     expect(ev.scenarioId).toBe('F1');
+  });
+});
+
+describe('truncation judging', () => {
+  it('expectContains marker past the cut still passes (judged on full stdout)', async () => {
+    const { exec } = fake(() => ({ code: 0, stdout: 'x'.repeat(30000) + 'OK' }));
+    const p = (await runScenario(base, exec, { maxOutput: 20000 })).phases.baseline[0];
+    expect(p).toMatchObject({ passed: true, truncated: true });
+    expect(p.output).toHaveLength(20000);
+  });
+  it('expectNotContains marker past the cut is not a false pass', async () => {
+    const s: Scenario = { ...base, probes: [{ name: 'n', node: 'hq-r', cmd: 'N', expectNotContains: 'BAD' }] };
+    const { exec } = fake(() => ({ code: 0, stdout: 'x'.repeat(30000) + 'BAD' }));
+    expect((await runScenario(s, exec)).phases.baseline[0]).toMatchObject({ passed: false, truncated: true });
+  });
+});
+
+describe('parseArgs', () => {
+  it('parses target with defaults and flags', () => {
+    expect(parseArgs(['F1'])).toEqual({ target: 'F1', lab: 'watchtek', env: undefined });
+    expect(parseArgs(['all', '--lab', 'x', '--env', 'ci'])).toEqual({ target: 'all', lab: 'x', env: 'ci' });
+  });
+  it('rejects bad usage', () => {
+    expect(parseArgs([])).toBeNull();
+    expect(parseArgs(['F1', '--lab'])).toBeNull();
+    expect(parseArgs(['F1', '--env'])).toBeNull();
+    expect(parseArgs(['F1', '--lab', '--env', 'a'])).toBeNull();
+    expect(parseArgs(['F1', '--bogus'])).toBeNull();
+    expect(parseArgs(['F1', 'F2'])).toBeNull();
   });
 });
 

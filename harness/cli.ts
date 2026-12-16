@@ -3,15 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { loadScenarios } from '../src/lib/scenario-fs';
+import { parseArgs } from './args';
 import { dockerExec } from './docker';
 import { runScenario } from './runner';
 
 const pexec = promisify(execFile);
-
-function arg(argv: string[], name: string): string | undefined {
-  const i = argv.indexOf(name);
-  return i >= 0 ? argv[i + 1] : undefined;
-}
 
 async function sha(): Promise<string> {
   try {
@@ -22,21 +18,14 @@ async function sha(): Promise<string> {
 }
 
 async function main(): Promise<number> {
-  const argv = process.argv.slice(2);
-  const lab = arg(argv, '--lab') ?? 'watchtek';
-  const env = arg(argv, '--env') ?? `local:${await sha()}`;
-  const skip = new Set<number>();
-  for (const f of ['--lab', '--env']) {
-    const i = argv.indexOf(f);
-    if (i >= 0) { skip.add(i); skip.add(i + 1); }
-  }
-  const target = argv.find((a, i) => !skip.has(i) && !a.startsWith('--'));
+  const args = parseArgs(process.argv.slice(2));
+  const usage = 'usage: npm run scenarios -- F1|F2|F3|F4|F5|all [--lab watchtek] [--env <string>]';
+  if (!args) { console.error(usage); return 1; }
+  const { target, lab } = args;
+  const env = args.env ?? `local:${await sha()}`;
   const all = loadScenarios();
   const picked = target === 'all' ? all : all.filter((s) => s.id === target);
-  if (!target || picked.length === 0) {
-    console.error('usage: npm run scenarios -- F1|F2|F3|F4|F5|all [--lab watchtek] [--env <string>]');
-    return 1;
-  }
+  if (picked.length === 0) { console.error(usage); return 1; }
 
   let running = '';
   try {

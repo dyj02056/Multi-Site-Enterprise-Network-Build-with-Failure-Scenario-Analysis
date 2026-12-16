@@ -28,8 +28,8 @@ async function runProbe(p: Probe, exec: Exec, maxOutput: number): Promise<ProbeR
     const { code, stdout } = await exec(p.node, p.cmd);
     const truncated = stdout.length > maxOutput;
     const output = truncated ? stdout.slice(0, maxOutput) : stdout;
-    // Judge the stored (possibly truncated) output so the evidence is self-consistent.
-    return { ...base, code, output, truncated, passed: judge(p, output) };
+    // Judge the FULL stdout; slice only for storage, so a marker past the cut is never missed.
+    return { ...base, code, output, truncated, passed: judge(p, stdout) };
   } catch (e) {
     return { ...base, code: null, output: '', truncated: false, error: msg(e), passed: hasExpectation ? false : null };
   }
