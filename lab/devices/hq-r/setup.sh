@@ -1,0 +1,30 @@
+#!/bin/sh
+# hq-r bring-up. Idempotent; run by containerlab `exec:` after links are attached.
+set -eu
+WAN=198.51.100.1; ISP=198.51.100.2
+ip link set lo up; ip addr replace 10.255.0.1/32 dev lo
+ip link set eth1 up; ip addr replace $WAN/30 dev eth1
+ip route replace default via $ISP
+ip link set eth2 up
+for v in 10 20 30 99; do
+  ip link show vlan$v >/dev/null 2>&1 || ip link add link eth2 name vlan$v type vlan id $v
+  ip addr replace 10.1.$v.1/24 dev vlan$v; ip link set vlan$v up
+done
+# GRE (MTU 1400 leaves room for ESP transport; same MTU both ends, so OSPF needs no mtu-ignore)
+mkgre() { # name peer-wan addr
+  ip link show "$1" >/dev/null 2>&1 || ip tunnel add "$1" mode gre local $WAN remote "$2" ttl 64
+  ip addr replace "$3" dev "$1"; ip link set "$1" mtu 1400 multicast on up
+}
+mkgre gre-br1 198.51.100.6 172.16.1.1/30
+mkgre gre-br2 198.51.100.10 172.16.2.1/30
+# nftables
+nft flush ruleset; nft -f /lab/nftables.conf
+# IPsec
+mkdir -p /etc/swanctl && cp /lab/swanctl.conf /etc/swanctl/swanctl.conf
+pgrep charon >/dev/null || { CH=$(ls /usr/lib/ipsec/charon /usr/libexec/ipsec/charon 2>/dev/null | head -n1); "$CH" >/var/log/charon.log 2>&1 & }
+for i in 1 2 3 4 5 6 7 8 9 10; do [ -S /var/run/charon.vici ] && break; sleep 1; done
+swanctl --load-all
+# FRR (zebra + ospfd)
+cp /lab/frr.conf /etc/frr/frr.conf
+sed -i -e 's/^zebra=.*/zebra=yes/' -e 's/^ospfd=.*/ospfd=yes/' /etc/frr/daemons
+/usr/lib/frr/frrinit.sh restart

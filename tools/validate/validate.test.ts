@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { loadLabConfig } from './load';
 import { validateLab } from './checks';
-import type { CheckId, Finding, IpPlan, LabConfig } from './types';
+import { CHECK_IDS, type Finding, type IpPlan, type LabConfig } from './types';
 
 const GOOD = fileURLToPath(new URL('./__fixtures__/good', import.meta.url));
 const REAL_PLAN = fileURLToPath(new URL('../../lab', import.meta.url));
@@ -179,8 +179,8 @@ describe('broken input never throws', () => {
     });
     it(`garbled ${f}`, () => {
       const fs = run({ [f]: '}}{{ @@@ \u0000 ??? \n{{{' });
-      expect(fs.length).toBeGreaterThan(0);
-      expect(fs.every((x) => x.severity === 'error' || x.severity === 'warn')).toBe(true);
+      // garbled input must surface as an error finding on the affected device (parse or a check), not just "something"
+      expect(fs.some((x) => x.severity === 'error' && (x.check === 'parse' || CHECK_IDS.includes(x.check as never)) && /hq-(r|sw)/.test(x.device))).toBe(true);
     });
   }
   it('missing expected file is a parse error', () => {
@@ -205,7 +205,19 @@ describe('broken input never throws', () => {
   });
 });
 
-it('check ids are the documented set', () => {
-  const ids: CheckId[] = ['ipUnique', 'subnetOverlap', 'ospfCoverage', 'ospfTimers', 'ipsecPeerMatch', 'aclOrder', 'natExemption', 'vlanTrunk'];
-  expect(ids).toHaveLength(8);
+it('check ids are the documented set and every id has a check implementation that can fire', () => {
+  expect([...CHECK_IDS]).toEqual(['ipUnique', 'subnetOverlap', 'ospfCoverage', 'ospfTimers', 'ipsecPeerMatch', 'aclOrder', 'natExemption', 'vlanTrunk']);
+  const fired = new Set<string>();
+  const cases: Record<string, string>[] = [
+    edit('devices/hq-r/frr.conf', 'ip address 10.1.20.1/24', 'ip address 10.1.10.10/24'),
+    planWith((p) => { p.vlans.find((v) => v.id === 20)!.subnets.hq = '10.1.10.0/25'; }),
+    edit('devices/hq-r/frr.conf', 'network 10.1.10.0/24 area 0', 'network 10.9.10.0/24 area 0'),
+    edit('devices/br1-r/frr.conf', 'hello-interval 10', 'hello-interval 5'),
+    edit('devices/br1-r/swanctl.conf', 'labonly-psk-hq-br1', 'labonly-psk-wrong'),
+    { 'devices/hq-r/nftables.conf': read('devices/hq-r/nftables.conf').replace('    ip saddr 10.1.20.0/24 ip daddr 10.1.10.0/24 tcp dport 443 accept\n    ip saddr 10.1.20.0/24 ip daddr 10.1.10.0/24 drop\n', '    ip saddr 10.1.20.0/24 ip daddr 10.1.10.0/24 drop\n    ip saddr 10.1.20.0/24 ip daddr 10.1.10.0/24 tcp dport 443 accept\n') },
+    edit('devices/br1-r/nftables.conf', '    ip daddr 172.16.0.0/12 return\n', ''),
+    edit('devices/hq-sw/bridge.sh', 'bridge vlan add dev eth1 vid 20\n', ''),
+  ];
+  for (const c of cases) for (const f of run(c)) fired.add(f.check);
+  expect([...CHECK_IDS].filter((id) => !fired.has(id))).toEqual([]);
 });
