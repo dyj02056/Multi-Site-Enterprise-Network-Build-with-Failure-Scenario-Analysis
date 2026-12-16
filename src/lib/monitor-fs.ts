@@ -12,9 +12,9 @@ export const loadMonitorConfig = (): MonitorConfig => parseMonitorConfig(readJso
 export const loadThresholds = (): Thresholds => parseThresholds(readJson('lab', 'monitor', 'thresholds.json'));
 
 /** scenarios/M<n>.json; filename must match the id. */
-export function loadMonitorScenarios(dir = path.join(root(), 'scenarios')): MonitorScenario[] {
+export function loadMonitorScenarios(dir = path.join(/*turbopackIgnore: true*/ root(), 'scenarios')): MonitorScenario[] {
   return fs
-    .readdirSync(dir)
+    .readdirSync(/*turbopackIgnore: true*/ dir)
     .filter((f) => /^M\d+\.json$/.test(f))
     .map((f) => {
       const s = parseMonitorScenario(JSON.parse(fs.readFileSync(path.join(/*turbopackIgnore: true*/ dir, f), 'utf8')));
@@ -26,9 +26,9 @@ export function loadMonitorScenarios(dir = path.join(root(), 'scenarios')): Moni
 
 /** null = not run (missing or malformed file). The portal never fabricates values. */
 export function loadMonitorEvidence(id: string, dirOverride?: string): MonitorEvidence | null {
-  const dir = dirOverride ? path.resolve(root(), dirOverride) : path.join(root(), 'monitor-evidence');
+  const dir = dirOverride ? path.resolve(/*turbopackIgnore: true*/ root(), dirOverride) : path.join(/*turbopackIgnore: true*/ root(), 'monitor-evidence');
   const f = path.join(/*turbopackIgnore: true*/ dir, `${id}.json`);
-  if (!fs.existsSync(f)) return null;
+  if (!fs.existsSync(/*turbopackIgnore: true*/ f)) return null;
   try {
     const v = JSON.parse(fs.readFileSync(f, 'utf8'));
     return isMonitorEvidence(v) ? v : null;

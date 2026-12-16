@@ -4,19 +4,28 @@ import { loadEvidence, getDevices } from '@/lib/content';
 import { CAVEAT } from '@/lib/copy';
 import { RunBadge } from '@/components/StatusBadge';
 import { PhaseDots } from '@/components/PhaseDots';
+import { ResultMatrix } from '@/components/ResultMatrix';
+import { loadMonitorConfig, loadMonitorEvidence, loadMonitorScenarios } from '@/lib/monitor-fs';
+import { faultSummary, monitorSummary } from '@/lib/summary';
 
 export default function Home() {
   const scenarios = loadScenarios();
   const rows = scenarios.map((s) => ({ s, ev: loadEvidence(s.id) }));
   const ranCount = rows.filter((r) => r.ev !== null).length;
+  const mdir = process.env.MONITOR_EVIDENCE_DIR; // E2E only (simulated fixtures); production reads monitor-evidence/
+  const mrows = loadMonitorScenarios().map((m) => ({ id: m.id, title: m.title, sum: monitorSummary(loadMonitorEvidence(m.id, mdir)) }));
+  const mRan = mrows.filter((m) => m.sum).length;
+  const alertsFired = mrows.reduce((n, m) => n + (m.sum?.fired ?? 0), 0);
+  const linkCount = loadMonitorConfig().links.length;
   return (
     <>
       <section className="hero" aria-labelledby="top">
         <h1 id="top">3개 거점 가상망 구축과 장애 분석</h1>
-        <p className="lede">본사와 지사 2곳을 인터넷으로 잇고 암호화 터널로 보호한 가상 회사망을 직접 만들었습니다. 그리고 일부러 장애 {scenarios.length}가지를 일으켜, 무엇이 왜 망가지고 어떻게 고치는지 실제 실행 결과로 보여줍니다.</p>
+        <p className="lede">가상 회사망을 만들고, 장애 {scenarios.length}가지를 일으키고, 관제로 잡아냈습니다. 모두 실제 실행 결과입니다.</p>
         <p>
-          <Link className="cta" href="/scenarios">장애 분석 결과 보기</Link>
-          <Link className="cta alt" href="/topology">구성도 보기</Link>
+          <Link className="cta" href="/scenarios">장애 분석</Link>
+          <Link className="cta" href="/monitor">관제 대시보드</Link>
+          <Link className="cta alt" href="/topology">구성도</Link>
         </p>
         <img className="hero-img" src="/images/hero.svg" alt="본사와 지사 2곳이 인터넷을 거쳐 IPsec 암호화 터널로 연결된 구성 그림" width={1200} height={490} />
       </section>
@@ -25,11 +34,29 @@ export default function Home() {
         <li className="stat"><b>3곳</b><span>거점 (본사 1 + 지사 2)</span></li>
         <li className="stat"><b>{getDevices().length}대</b><span>가상 장비 (라우터·스위치·PC)</span></li>
         <li className="stat"><b>{scenarios.length}건</b><span>일부러 일으킨 장애</span></li>
-        <li className="stat"><b>{ranCount}/{scenarios.length}</b><span>실제 실행 완료</span></li>
+        <li className="stat"><b>{ranCount}/{scenarios.length}</b><span>장애 실행 완료</span></li>
+        <li className="stat"><b>{mRan}/{mrows.length}</b><span>관제 실행 완료</span></li>
       </ul>
 
+      <h2>실행 결과 한눈에</h2>
+      <ResultMatrix
+        faults={rows.map(({ s, ev }) => ({ id: s.id, title: s.title, sum: faultSummary(ev) }))}
+        monitors={mrows}
+      />
+
+      <h2>관제 요약</h2>
+      <ul className="stats" aria-label="관제 규모">
+        <li className="stat"><b>{linkCount}곳</b><span>감시 회선 (WAN 3 + 터널 2)</span></li>
+        <li className="stat"><b>{alertsFired}건</b><span>발생한 알림 (M1~M3)</span></li>
+        <li className="stat"><b>70 · 90%</b><span>이용률 경고 · 위험</span></li>
+      </ul>
+      <figure className="figure">
+        <img src="/images/monitor.svg" alt="관제 구성도: 라우터의 SNMP 카운터와 NetFlow가 수집기로 모이고, 임계치 JSON으로 알림을 판정해 증거 파일로 저장하며, 포털의 관제 화면이 이를 재생한다" width={1200} height={380} />
+      </figure>
+      <p><Link className="cta" href="/monitor">관제 대시보드 열기 →</Link></p>
+
       <h2>왜 만들었나요?</h2>
-      <p>회사 네트워크는 평소에는 잘 보이지 않다가 장애가 나면 한꺼번에 문제가 드러납니다. 이 프로젝트는 <strong>실제 장비 없이 컴퓨터 안에서 회사망을 통째로 재현</strong>하고, 장애를 일부러 일으켜 <strong>증상 → 원인 → 복구 → 재발 방지</strong>를 연습하고 기록하기 위해 만들었습니다.</p>
+      <p>장비 없이 회사망을 통째로 재현해 <strong>증상 → 원인 → 복구 → 재발 방지</strong>를 연습하고 기록합니다.</p>
 
       <h2>어떤 기술을 썼나요?</h2>
       <figure className="figure">
@@ -47,7 +74,6 @@ export default function Home() {
       </figure>
 
       <h2>장애 실행 결과 ({ranCount}/{scenarios.length} 실행됨)</h2>
-      <p>각 카드는 같은 검사를 <strong>정상 → 장애 → 복구</strong> 세 번 돌린 실제 결과입니다. 장애 단계에서 증상이 관찰되고, 복구 후 다시 정상이면 의도대로 재현된 것입니다.</p>
       <ul className="grid">
         {rows.map(({ s, ev }) => (
           <li key={s.id} className="card" data-testid="scenario-card">
@@ -70,6 +96,7 @@ export default function Home() {
         <li><Link href="/ip-plan">IP 계획</Link>: 서브넷과 장비별 인터페이스</li>
         <li><Link href="/devices">장비·설정</Link>: 14대 설정 파일 열람과 다운로드</li>
         <li><Link href="/scenarios">장애 시나리오</Link>: 증상, 단계별 출력, 근본 원인, 재발 방지</li>
+        <li><Link href="/monitor">관제</Link>: 회선 상태, 트래픽 상위 N, 알림, 이용률 추이</li>
       </ul>
     </>
   );

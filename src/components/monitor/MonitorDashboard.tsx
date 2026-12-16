@@ -1,7 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import type { Alert, LinkDef, LinkSample, MonitorEvidence, Severity } from '@/lib/monitor';
+import { alertTimeline, stepShort, utilSeries } from '@/lib/summary';
+import { AlertTimeline } from './AlertTimeline';
+import { UtilChart } from './UtilChart';
 
 export interface ScenarioInfo {
   id: string;
@@ -10,6 +14,8 @@ export interface ScenarioInfo {
   rootCause: string;
   fix: string;
   prevention: string;
+  /** fault scenario that this one watches (F1 <-> M1, F3 <-> M3) */
+  faultId?: string;
 }
 export interface DashboardProps {
   scenarios: ScenarioInfo[];
@@ -18,6 +24,8 @@ export interface DashboardProps {
   rules: { id: string; title: string; severity: Severity }[];
   topN: number;
   capacityMbps: number;
+  warn: number;
+  crit: number;
 }
 
 const SITES: [LinkDef['site'], string][] = [['hq', '본사'], ['br1', '지사1'], ['br2', '지사2']];
@@ -54,6 +62,16 @@ function LinkCard({ def, s, alerts }: { def: LinkDef; s: LinkSample | undefined;
 export function MonitorDashboard(p: DashboardProps) {
   const [sid, setSid] = useState(p.scenarios[0]?.id ?? '');
   const [idx, setIdx] = useState(0);
+  // deep link: /monitor#M2 opens that scenario (set after mount so server and client markup match)
+  useEffect(() => {
+    const apply = () => {
+      const h = window.location.hash.slice(1);
+      if (p.scenarios.some((x) => x.id === h)) { setSid(h); setIdx(0); }
+    };
+    apply();
+    window.addEventListener('hashchange', apply);
+    return () => window.removeEventListener('hashchange', apply);
+  }, [p.scenarios]);
   const sc = p.scenarios.find((s) => s.id === sid);
   const ev = p.evidence[sid] ?? null;
   const steps = ev?.steps ?? [];
@@ -68,11 +86,16 @@ export function MonitorDashboard(p: DashboardProps) {
     <div className="monitor" data-testid="monitor">
       <div role="group" aria-label="시나리오 선택" className="tabs">
         {p.scenarios.map((s) => (
-          <button key={s.id} type="button" aria-pressed={s.id === sid} onClick={() => { setSid(s.id); setIdx(0); }}>{s.title}</button>
+          <button key={s.id} type="button" aria-pressed={s.id === sid} onClick={() => { setSid(s.id); setIdx(0); window.history.replaceState(null, '', `#${s.id}`); }}>{s.title}</button>
         ))}
       </div>
 
-      {sc && <p className="lede">{sc.summary}</p>}
+      {sc && (
+        <details className="desc">
+          <summary>{sc.title} 설명{sc.faultId && <> · 같은 장애: <Link href={`/scenarios/${sc.faultId}`}>{sc.faultId}</Link></>}</summary>
+          <p>{sc.summary}</p>
+        </details>
+      )}
 
       {!ev && (
         <p className="notice warn" data-testid="not-run">
@@ -86,6 +109,20 @@ export function MonitorDashboard(p: DashboardProps) {
           <input id="step-range" type="range" min={0} max={Math.max(0, steps.length - 1)} step={1} value={Math.min(idx, steps.length - 1)}
             aria-valuetext={step ? step.label : ''} onChange={(e) => setIdx(Number(e.target.value))} />
           <ol className="step-names" aria-hidden="true">{steps.map((s, i) => <li key={s.phase} className={i === idx ? 'on' : ''}>{s.label}</li>)}</ol>
+        </div>
+      )}
+
+      {ev && (
+        <div className="trend">
+          <section aria-labelledby="h-trend" className="panel">
+            <h2 id="h-trend">이용률 추이</h2>
+            <UtilChart links={p.links} series={p.links.map((l) => ({ id: l.id, values: utilSeries(ev, l.id) }))}
+              steps={steps.map((x) => stepShort(x.phase))} current={Math.min(idx, steps.length - 1)} warn={p.warn} crit={p.crit} />
+          </section>
+          <section aria-labelledby="h-tl" className="panel">
+            <h2 id="h-tl">알림 타임라인</h2>
+            <AlertTimeline rows={alertTimeline(ev)} steps={steps.map((x) => stepShort(x.phase))} current={Math.min(idx, steps.length - 1)} links={p.links} rules={p.rules} />
+          </section>
         </div>
       )}
 
@@ -121,7 +158,7 @@ export function MonitorDashboard(p: DashboardProps) {
                 ))}
               </ol>
             )}
-          <p className="muted small">송신 IP 기준, NetFlow v9 (softflowd → nfcapd)</p>
+          <p className="muted small">송신 IP · NetFlow v9</p>
         </section>
 
         <section aria-labelledby="h-alerts" className="panel alerts-panel">
@@ -154,10 +191,10 @@ export function MonitorDashboard(p: DashboardProps) {
       )}
 
       {sc && (
-        <section aria-labelledby="h-why" className="panel">
-          <h2 id="h-why">원인과 대응</h2>
+        <details className="panel why-box">
+          <summary>원인 · 조치 · 예방</summary>
           <dl className="why"><dt>원인</dt><dd>{sc.rootCause}</dd><dt>조치</dt><dd>{sc.fix}</dd><dt>예방</dt><dd>{sc.prevention}</dd></dl>
-        </section>
+        </details>
       )}
     </div>
   );

@@ -14,6 +14,22 @@
   <img src="public/images/hero.svg" alt="본사와 지사 2곳이 인터넷을 거쳐 IPsec 암호화 터널로 연결된 구성 그림" width="100%" />
 </p>
 
+## 🔗 바로가기 (배포된 웹 포털)
+
+| 화면 | 링크 | 한눈에 보이는 것 |
+|---|---|---|
+| 🏠 메인 | [https://watchtek-network-lab.vercel.app/](https://watchtek-network-lab.vercel.app/) | 실행 결과 표(장애 5 + 관제 3), 관제 요약, 구성 그림 |
+| 📡 **관제 대시보드** | [https://watchtek-network-lab.vercel.app/monitor](https://watchtek-network-lab.vercel.app/monitor) | 회선 상태, 트래픽 상위 N, 알림, 이용률 그래프, 알림 타임라인 |
+| 　↳ M1 회선 다운 | [https://watchtek-network-lab.vercel.app/monitor#M1](https://watchtek-network-lab.vercel.app/monitor#M1) | 회선 다운 알림 발생 → 해제 |
+| 　↳ M2 트래픽 폭주 | [https://watchtek-network-lab.vercel.app/monitor#M2](https://watchtek-network-lab.vercel.app/monitor#M2) | 이용률 90% 이상, 상위 송신자 1위 |
+| 　↳ M3 터널 이상 | [https://watchtek-network-lab.vercel.app/monitor#M3](https://watchtek-network-lab.vercel.app/monitor#M3) | IPsec SA 없음 알림 |
+| 💥 장애 시나리오 | [https://watchtek-network-lab.vercel.app/scenarios](https://watchtek-network-lab.vercel.app/scenarios) | 결과 표와 장애 5건 카드 |
+| 　↳ F1 · F3 | [F1](https://watchtek-network-lab.vercel.app/scenarios/F1) · [F3](https://watchtek-network-lab.vercel.app/scenarios/F3) | 같은 장애를 관제가 어떻게 봤는지 (M1, M3로 연결) |
+| 🗺️ 구성도 | [https://watchtek-network-lab.vercel.app/topology](https://watchtek-network-lab.vercel.app/topology) | 거점, WAN, 터널 구조 |
+| 🔢 IP 계획 · 🖧 장비 | [/ip-plan](https://watchtek-network-lab.vercel.app/ip-plan) · [/devices](https://watchtek-network-lab.vercel.app/devices) | 서브넷, 설정 파일 |
+
+> 장애(F)와 관제(M)는 서로 연결됩니다. **F1 ↔ M1**(링크 다운), **F3 ↔ M3**(IPsec 키 불일치). 장애 페이지에는 "관제에서는?" 카드가, 관제 화면에는 "같은 장애" 링크가 있습니다.
+
 ## 🎯 이 프로젝트는 무엇인가요?
 
 회사 네트워크는 평소에는 잘 보이지 않다가, 장애가 나면 한꺼번에 문제가 드러납니다. 하지만 실제 장비로 장애를 일부러 일으켜 보기는 어렵습니다.
@@ -34,7 +50,7 @@
 | 💥 | **장애 5가지 자동 재현** | 링크 다운, OSPF 타이머 불일치, IPsec 키 불일치, ACL 순서 오류, NAT 예외 누락 |
 | ✅ | **설정 정적 검증기** | 설정 파일의 흔한 실수 8종(IP 중복, 타이머 불일치, 키 불일치 등)을 실행 전에 검사 |
 | 📡 | **관제 대시보드 (N-2)** | 회선 상태(SNMP), 트래픽 상위 송신자(NetFlow), 임계치 알림을 한 화면에서 단계별로 재생 |
-| 📊 | **결과 웹 포털** | 구성도, IP 계획, 설정 파일, 장애별 정상→장애→복구 결과를 한 화면에서 확인 |
+| 📊 | **결과 웹 포털** | 구성도, IP 계획, 설정 파일, 장애별 정상→장애→복구 결과를 표와 그래프로 확인 |
 
 <p align="center">
   <img src="public/images/features.svg" alt="사용한 기술 5가지: VLAN, OSPF, NAT, ACL, IPsec" width="100%" />
@@ -91,9 +107,15 @@
 | M2 트래픽 폭주 | 10Mbps 회선에 지사1 PC가 본사 서버로 대량 전송 | 이용률 90% 이상 알림, 상위 N 1위가 그 PC |
 | M3 터널 이상 | IPsec 키를 틀리게 바꿈 | GRE 터널은 up이라 이용률은 정상이지만 IPsec SA 없음 알림 |
 
+- 화면 구성: 회선 상태 카드, 트래픽 상위 N 막대, 알림 목록, **이용률 추이 그래프**(70% 경고선, 90% 위험선), **알림 타임라인**(대기 → 발생 → 해제), 단계 슬라이더. 메인 페이지의 **결과 표**에서 장애 5건과 관제 3건의 결과를 한 번에 봅니다.
 - 알림 기준은 [`lab/monitor/thresholds.json`](lab/monitor/thresholds.json) 한 곳에만 있고, 수집기와 포털이 같은 판정 코드를 씁니다. 조건이 2회 연속 확인되어야 알림이 발생합니다.
 - Vercel은 정적 호스팅이라 실시간 관제 도구에 접속할 수 없습니다. 그래서 포털은 **실제 랩 실행 중에 수집한 스냅샷**(`monitor-evidence/*.json`)만 보여주고, 실행하지 않은 시나리오는 "미실행"으로 표시합니다.
 - 자체 수집기(TypeScript)를 썼고 LibreNMS는 쓰지 않았습니다. 2코어/8GB Codespace에서 14대 랩과 함께 돌리기 위해서입니다.
+
+### 관제 화면 바로가기
+
+- [https://watchtek-network-lab.vercel.app/monitor](https://watchtek-network-lab.vercel.app/monitor): 전체 대시보드
+- [M1](https://watchtek-network-lab.vercel.app/monitor#M1) · [M2](https://watchtek-network-lab.vercel.app/monitor#M2) · [M3](https://watchtek-network-lab.vercel.app/monitor#M3): 시나리오를 바로 여는 링크
 
 ### 관제 실행
 
