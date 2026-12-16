@@ -18,13 +18,13 @@
     {
       "name": "hq-srv30 tcp 80 리스너 준비",
       "node": "hq-srv30",
-      "cmd": "ps | grep -q \"[n]c -l -p 80\" || (nohup sh -c \"while true; do nc -l -p 80 >/dev/null 2>&1; done\" >/dev/null 2>&1 &); echo listener-ready",
+      "cmd": "ps | grep -q \"[n]c -l -p 80\" || (nohup sh -c \"while true; do nc -l -p 80 >/dev/null 2>&1; done\" >/dev/null 2>&1 &); sleep 2; echo listener-ready",
       "expectContains": "listener-ready"
     },
     {
       "name": "hq-h10 -> hq-srv30 tcp 80",
       "node": "hq-h10",
-      "cmd": "echo hi | nc -w 3 10.1.30.10 80 >/dev/null 2>&1 && echo TCP80_OPEN || echo TCP80_BLOCKED",
+      "cmd": "for i in 1 2 3; do echo hi | nc -w 3 10.1.30.10 80 >/dev/null 2>&1 && { echo TCP80_OPEN; exit 0; }; sleep 1; done; echo TCP80_BLOCKED",
       "expectContains": "TCP80_OPEN"
     },
     {
