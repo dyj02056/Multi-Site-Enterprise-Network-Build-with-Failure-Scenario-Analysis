@@ -1,7 +1,7 @@
 # Router/switch node image for containerlab (kind: linux).
-# Base frrouting/frr:v10.2.1 (pinned, Alpine-based): ships zebra/ospfd/vtysh.
+# Base quay.io/frrouting/frr:10.2.6 (pinned, Alpine-based): ships zebra/ospfd/vtysh.
 # Everything else is a plain `apk` package; `bridge` and `ip` come from iproute2.
-FROM frrouting/frr:v10.2.1
+FROM quay.io/frrouting/frr:10.2.6
 
 RUN apk add --no-cache \
       strongswan strongswan-swanctl \
