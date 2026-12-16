@@ -84,7 +84,7 @@ describe('환경/배포 설정', () => {
   it.skipIf(!sh)('docker 가 없는 PATH 에서 preflight.sh 는 종료 코드 3 과 검증 불가 메시지를 낸다', () => {
     const emptyDir = mkdtempSync(join(tmpdir(), 'pf-empty-'));
     const r = spawnSync(sh as string, [resolve(root, 'lab/preflight.sh')], {
-      env: { PATH: emptyDir },
+      env: { PATH: emptyDir } as unknown as NodeJS.ProcessEnv,
       encoding: 'utf8',
     });
     expect(r.status).toBe(3);
