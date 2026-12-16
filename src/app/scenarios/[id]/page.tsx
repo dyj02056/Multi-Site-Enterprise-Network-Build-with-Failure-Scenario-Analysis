@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getScenario } from '@/lib/scenario-fs';
-import { loadScenarios } from '@/lib/scenario-fs';
+import { getScenario, loadScenarios } from '@/lib/scenario-fs';
 import { loadEvidence } from '@/lib/content';
 import { CAVEAT, staticLine } from '@/lib/copy';
 import { RunBadge } from '@/components/StatusBadge';

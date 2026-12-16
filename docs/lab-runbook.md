@@ -5,8 +5,8 @@
 ## 1. 준비
 
 1. GitHub 저장소에서 Codespaces를 만듭니다(최소 2 CPU, `.devcontainer/devcontainer.json`이 자동 적용).
-2. 생성 시 `postCreateCommand`가 실행됩니다. 이 단계는 `https://containerlab.dev/setup`에서 설치 스크립트를 내려받아 실행하며(외부 다운로드), 이어서 `npm ci`를 수행합니다. 버전은 고정하지 않았습니다.
-3. 터미널에서 `docker info`, `containerlab version`, `node -v`(24.x)로 확인합니다.
+2. 컨테이너는 `"privileged": true`로 생성됩니다(IPsec/GRE/nftables 커널 기능에 필요). 생성 시 `postCreateCommand`가 먼저 `npm ci`를 수행하고, 이어서 `https://containerlab.dev/setup`의 설치 스크립트를 containerlab 전용 모드(`install-containerlab`)로 실행합니다(외부 다운로드, docker는 docker-in-docker 기능이 제공). containerlab은 버전을 고정하지 않은 최신판이며 버전/무결성을 검증하지 않습니다. 설치가 실패해도 `npm ci`는 이미 수행됩니다.
+3. 생성 후 반드시 `containerlab version`으로 설치를 확인합니다. 그리고 터미널에서 `docker info`, `containerlab version`, `node -v`(24.x)로 확인합니다.
 
 ## 2. 한 번에 실행 (권장)
 
@@ -64,7 +64,7 @@ preflight는 실패하면 `검증 불가:`로 시작하는 메시지를 출력�
 |---|---|---|
 | docker 명령이 없습니다 | Docker 미설치 | Codespaces devcontainer를 사용하거나 Docker 설치 |
 | Docker 데몬에 연결할 수 없습니다 | 데몬 미기동/권한 | 데몬 시작, `sudo` 또는 docker 그룹 권한 확인. Codespaces는 컨테이너를 Rebuild |
-| containerlab 이 설치되어 있지 않습니다 | 설치 스크립트 실패 | `curl -sL https://containerlab.dev/setup \| sudo -E bash -s "all"` 재실행 |
+| containerlab 이 설치되어 있지 않습니다 | 설치 스크립트 실패 | `curl -sL https://containerlab.dev/setup \| sudo -E bash -s "install-containerlab"` 재실행 |
 | GRE 터널을 만들 수 없습니다 | `ip_gre` 모듈 없음/권한 없음 | 아래 6절 |
 | `ip xfrm state` 를 읽을 수 없습니다 | xfrm(IPsec) 커널 지원/권한 없음 | 아래 6절 |
 | nft 를 사용할 수 없습니다 | `nf_tables` 모듈 또는 nft 없음 | 아래 6절 |

@@ -47,6 +47,14 @@ describe('loadEvidence', () => {
     fs.writeFileSync(path.join(dir, 'F1.json'), JSON.stringify(good));
     expect(loadEvidence('F1', dir)?.env).toBe('codespaces');
   });
+  it('returns null when scenarioId does not match the requested id', () => {
+    fs.writeFileSync(path.join(dir, 'F2.json'), JSON.stringify(good)); // copied F1 evidence under another name
+    expect(loadEvidence('F2', dir)).toBeNull();
+  });
+  it('loads when scenarioId matches the requested id', () => {
+    fs.writeFileSync(path.join(dir, 'F2.json'), JSON.stringify({ ...good, scenarioId: 'F2' }));
+    expect(loadEvidence('F2', dir)?.scenarioId).toBe('F2');
+  });
   it('never throws on odd ids', () => {
     expect(loadEvidence('../x', dir)).toBeNull();
     expect(loadEvidence('F1', path.join(dir, 'nope'))).toBeNull();

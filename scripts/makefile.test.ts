@@ -57,6 +57,9 @@ describe('환경/배포 설정', () => {
     expect(Object.keys(dc.features).join(' ')).toContain('docker-in-docker');
     expect(dc.postCreateCommand).toContain('containerlab.dev/setup');
     expect(dc.postCreateCommand).toContain('npm ci');
+    expect(dc.postCreateCommand).toContain('install-containerlab');
+    expect(dc.postCreateCommand).not.toMatch(/bash -s "all"/);
+    expect(dc.postCreateCommand).not.toContain('&& npm ci');
   });
 
   it('vercel.json 은 nextjs 프레임워크다', () => {
@@ -79,6 +82,8 @@ describe('환경/배포 설정', () => {
     expect(s).toContain('trap');
     expect(s).toContain('exit 3');
     expect(s).toContain('sudo -n');
+    expect(s).not.toMatch(/\$SUDO docker/);
+    expect(s).toContain('docker 그룹');
   });
 
   it.skipIf(!sh)('docker 가 없는 PATH 에서 preflight.sh 는 종료 코드 3 과 검증 불가 메시지를 낸다', () => {

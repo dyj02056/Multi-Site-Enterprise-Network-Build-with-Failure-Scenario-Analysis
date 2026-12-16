@@ -7,5 +7,5 @@
   },
   "hostRequirements": { "cpus": 2 },
   "privileged": true,
-  "postCreateCommand": "curl -sL https://containerlab.dev/setup | sudo -E bash -s \"all\" && npm ci"
+  "postCreateCommand": "npm ci; curl -sL https://containerlab.dev/setup | sudo -E bash -s \"install-containerlab\" || echo \"containerlab 설치 실패: docs/lab-runbook.md 참고\""
 }

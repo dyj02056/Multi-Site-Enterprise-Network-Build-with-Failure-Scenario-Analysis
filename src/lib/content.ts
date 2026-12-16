@@ -67,7 +67,7 @@ export function loadEvidence(id: string, dir = 'evidence'): Evidence | null {
     if (!/^[A-Za-z0-9_-]+$/.test(id)) return null;
     const base = path.isAbsolute(dir) ? dir : path.join(/*turbopackIgnore: true*/ root(), dir);
     const parsed: unknown = JSON.parse(fs.readFileSync(path.join(/*turbopackIgnore: true*/ base, `${id}.json`), 'utf8'));
-    return isEvidence(parsed) ? parsed : null;
+    return isEvidence(parsed) && parsed.scenarioId === id ? parsed : null;
   } catch {
     return null;
   }
