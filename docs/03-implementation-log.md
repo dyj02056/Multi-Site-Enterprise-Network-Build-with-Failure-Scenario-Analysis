@@ -6,3 +6,4 @@
 - Task 1 완료: 스켈레톤+스모크 (6c99469), 리뷰 통과. 남은 사항: Playwright 브라우저 미설치(Task 7에서 설치).
 - Task 2 완료: 검증기 (afb410c), 리뷰 통과. Minor는 Task 3에 병합.
 - Task 3 완료: 랩 설정(ee66305) + 수정 1회(4fc6c0c). 실제 구동 검증은 Task 9. 이연 Minor: Alpine 패키지명, charon 경로, frrinit.sh 경로 등 런타임 미검증.
+- Task 4 완료: 시나리오 5개 (bbb864f) + 수정 1회(13ec928). scenario.ts(순수)/scenario-fs.ts 분리.
