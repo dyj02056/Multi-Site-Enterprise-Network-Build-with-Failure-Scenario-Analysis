@@ -8,3 +8,4 @@
 - Task 3 완료: 랩 설정(ee66305) + 수정 1회(4fc6c0c). 실제 구동 검증은 Task 9. 이연 Minor: Alpine 패키지명, charon 경로, frrinit.sh 경로 등 런타임 미검증.
 - Task 4 완료: 시나리오 5개 (bbb864f) + 수정 1회(13ec928). scenario.ts(순수)/scenario-fs.ts 분리.
 - Task 5 완료: 하네스 (ce6aa62) + 수정 1회(8ee4641: 전체 stdout 기준 판정, parseArgs). 이연: 실패한 inject/recover 단계의 오류 상세 미기록.
+- Task 6 완료: 포털 페이지 (ef24c09), 리뷰 통과. 이연 Minor: scenarioId==id 가드 등(최종 리뷰에서 분류).
