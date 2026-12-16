@@ -25,7 +25,8 @@ export function loadMonitorScenarios(dir = path.join(root(), 'scenarios')): Moni
 }
 
 /** null = not run (missing or malformed file). The portal never fabricates values. */
-export function loadMonitorEvidence(id: string, dir = path.join(root(), 'monitor-evidence')): MonitorEvidence | null {
+export function loadMonitorEvidence(id: string, dirOverride?: string): MonitorEvidence | null {
+  const dir = dirOverride ? path.resolve(root(), dirOverride) : path.join(root(), 'monitor-evidence');
   const f = path.join(/*turbopackIgnore: true*/ dir, `${id}.json`);
   if (!fs.existsSync(f)) return null;
   try {
