@@ -1,0 +1,123 @@
+{
+  "scenarioId": "F4",
+  "ranAt": "2026-12-16T07:08:10.726Z",
+  "env": "codespaces:0c1af35",
+  "phases": {
+    "baseline": [
+      {
+        "name": "hq-srv30 tcp 80 리스너 준비",
+        "node": "hq-srv30",
+        "cmd": "ps | grep -q \"[n]c -l -p 80\" || (nohup sh -c \"while true; do nc -l -p 80 >/dev/null 2>&1; done\" >/dev/null 2>&1 &); echo listener-ready",
+        "code": 0,
+        "output": "listener-ready\n",
+        "truncated": false,
+        "passed": true
+      },
+      {
+        "name": "hq-h10 -> hq-srv30 tcp 80",
+        "node": "hq-h10",
+        "cmd": "echo hi | nc -w 3 10.1.30.10 80 >/dev/null 2>&1 && echo TCP80_OPEN || echo TCP80_BLOCKED",
+        "code": 0,
+        "output": "TCP80_BLOCKED\n",
+        "truncated": false,
+        "passed": false
+      },
+      {
+        "name": "hq-h20 -> hq-srv30 ping (통제: 장애 중에도 통과)",
+        "node": "hq-h20",
+        "cmd": "ping -c 3 -W 2 10.1.30.10",
+        "code": 0,
+        "output": "PING 10.1.30.10 (10.1.30.10): 56 data bytes\n64 bytes from 10.1.30.10: seq=0 ttl=63 time=0.149 ms\n64 bytes from 10.1.30.10: seq=1 ttl=63 time=0.108 ms\n64 bytes from 10.1.30.10: seq=2 ttl=63 time=0.108 ms\n\n--- 10.1.30.10 ping statistics ---\n3 packets transmitted, 3 packets received, 0% packet loss\nround-trip min/avg/max = 0.108/0.121/0.149 ms\n",
+        "truncated": false,
+        "passed": true
+      },
+      {
+        "name": "hq-r forward 체인 첫 서버망 규칙",
+        "node": "hq-r",
+        "cmd": "nft list chain ip filter forward | grep \"daddr 10.1.30.0/24\" | head -n 1",
+        "code": 0,
+        "output": "\t\tiifname \"vlan10\" ip daddr 10.1.30.0/24 tcp dport { 80, 443 } accept\n",
+        "truncated": false,
+        "passed": true
+      }
+    ],
+    "fault": [
+      {
+        "name": "hq-srv30 tcp 80 리스너 준비",
+        "node": "hq-srv30",
+        "cmd": "ps | grep -q \"[n]c -l -p 80\" || (nohup sh -c \"while true; do nc -l -p 80 >/dev/null 2>&1; done\" >/dev/null 2>&1 &); echo listener-ready",
+        "code": 0,
+        "output": "listener-ready\n",
+        "truncated": false,
+        "passed": true
+      },
+      {
+        "name": "hq-h10 -> hq-srv30 tcp 80",
+        "node": "hq-h10",
+        "cmd": "echo hi | nc -w 3 10.1.30.10 80 >/dev/null 2>&1 && echo TCP80_OPEN || echo TCP80_BLOCKED",
+        "code": 0,
+        "output": "TCP80_BLOCKED\n",
+        "truncated": false,
+        "passed": false
+      },
+      {
+        "name": "hq-h20 -> hq-srv30 ping (통제: 장애 중에도 통과)",
+        "node": "hq-h20",
+        "cmd": "ping -c 3 -W 2 10.1.30.10",
+        "code": 0,
+        "output": "PING 10.1.30.10 (10.1.30.10): 56 data bytes\n64 bytes from 10.1.30.10: seq=0 ttl=63 time=0.129 ms\n64 bytes from 10.1.30.10: seq=1 ttl=63 time=0.114 ms\n64 bytes from 10.1.30.10: seq=2 ttl=63 time=0.113 ms\n\n--- 10.1.30.10 ping statistics ---\n3 packets transmitted, 3 packets received, 0% packet loss\nround-trip min/avg/max = 0.113/0.118/0.129 ms\n",
+        "truncated": false,
+        "passed": true
+      },
+      {
+        "name": "hq-r forward 체인 첫 서버망 규칙",
+        "node": "hq-r",
+        "cmd": "nft list chain ip filter forward | grep \"daddr 10.1.30.0/24\" | head -n 1",
+        "code": 0,
+        "output": "\t\tiifname \"vlan10\" ip daddr 10.1.30.0/24 drop\n",
+        "truncated": false,
+        "passed": false
+      }
+    ],
+    "recovered": [
+      {
+        "name": "hq-srv30 tcp 80 리스너 준비",
+        "node": "hq-srv30",
+        "cmd": "ps | grep -q \"[n]c -l -p 80\" || (nohup sh -c \"while true; do nc -l -p 80 >/dev/null 2>&1; done\" >/dev/null 2>&1 &); echo listener-ready",
+        "code": 0,
+        "output": "listener-ready\n",
+        "truncated": false,
+        "passed": true
+      },
+      {
+        "name": "hq-h10 -> hq-srv30 tcp 80",
+        "node": "hq-h10",
+        "cmd": "echo hi | nc -w 3 10.1.30.10 80 >/dev/null 2>&1 && echo TCP80_OPEN || echo TCP80_BLOCKED",
+        "code": 0,
+        "output": "TCP80_BLOCKED\n",
+        "truncated": false,
+        "passed": false
+      },
+      {
+        "name": "hq-h20 -> hq-srv30 ping (통제: 장애 중에도 통과)",
+        "node": "hq-h20",
+        "cmd": "ping -c 3 -W 2 10.1.30.10",
+        "code": 0,
+        "output": "PING 10.1.30.10 (10.1.30.10): 56 data bytes\n64 bytes from 10.1.30.10: seq=0 ttl=63 time=0.103 ms\n64 bytes from 10.1.30.10: seq=1 ttl=63 time=0.107 ms\n64 bytes from 10.1.30.10: seq=2 ttl=63 time=0.203 ms\n\n--- 10.1.30.10 ping statistics ---\n3 packets transmitted, 3 packets received, 0% packet loss\nround-trip min/avg/max = 0.103/0.137/0.203 ms\n",
+        "truncated": false,
+        "passed": true
+      },
+      {
+        "name": "hq-r forward 체인 첫 서버망 규칙",
+        "node": "hq-r",
+        "cmd": "nft list chain ip filter forward | grep \"daddr 10.1.30.0/24\" | head -n 1",
+        "code": 0,
+        "output": "\t\tiifname \"vlan10\" ip daddr 10.1.30.0/24 tcp dport { 80, 443 } accept\n",
+        "truncated": false,
+        "passed": true
+      }
+    ]
+  },
+  "injectOk": true,
+  "recoverOk": true
+}

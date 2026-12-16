@@ -73,7 +73,7 @@ describe('lab file layout', () => {
     for (const r of routers) expect(existsSync(path.join(LAB, 'devices', r, 'setup.sh')), r).toBe(true);
     for (const s of ['hq-sw', 'br1-sw', 'br2-sw']) expect(existsSync(path.join(LAB, 'devices', s, 'bridge.sh')), s).toBe(true);
     expect(existsSync(path.join(LAB, 'devices/hosts/setup.sh'))).toBe(true);
-    expect(read('Dockerfile')).toMatch(/^FROM frrouting\/frr:v10\.2\.1/m);
+    expect(read('Dockerfile')).toMatch(/^FROM quay\.io\/frrouting\/frr:10\.2\.6/m);
   });
 });
 
