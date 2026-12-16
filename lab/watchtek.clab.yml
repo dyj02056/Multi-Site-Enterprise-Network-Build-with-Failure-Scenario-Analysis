@@ -1,0 +1,112 @@
+# 3-site lab (hq, br1, br2) + ISP. Build the node image first:
+#   docker build -t watchtek-node:latest lab/
+# Deploy:  containerlab deploy --reconfigure --topo lab/watchtek.clab.yml
+name: watchtek
+
+topology:
+  defaults:
+    kind: linux
+    cmd: sleep infinity
+  nodes:
+    # ---- routers (FRR + strongSwan + nftables) ----
+    hq-r:
+      image: watchtek-node:latest
+      cap-add: [NET_ADMIN, NET_RAW]
+      sysctls: { net.ipv4.ip_forward: 1, net.ipv4.conf.all.rp_filter: 0, net.ipv4.conf.default.rp_filter: 0 }
+      binds: [devices/hq-r:/lab:ro]
+      exec: ["sh /lab/setup.sh"]
+    br1-r:
+      image: watchtek-node:latest
+      cap-add: [NET_ADMIN, NET_RAW]
+      sysctls: { net.ipv4.ip_forward: 1, net.ipv4.conf.all.rp_filter: 0, net.ipv4.conf.default.rp_filter: 0 }
+      binds: [devices/br1-r:/lab:ro]
+      exec: ["sh /lab/setup.sh"]
+    br2-r:
+      image: watchtek-node:latest
+      cap-add: [NET_ADMIN, NET_RAW]
+      sysctls: { net.ipv4.ip_forward: 1, net.ipv4.conf.all.rp_filter: 0, net.ipv4.conf.default.rp_filter: 0 }
+      binds: [devices/br2-r:/lab:ro]
+      exec: ["sh /lab/setup.sh"]
+    isp-r:
+      image: watchtek-node:latest
+      cap-add: [NET_ADMIN, NET_RAW]
+      sysctls: { net.ipv4.ip_forward: 1 }
+      binds: [devices/isp-r:/lab:ro]
+      exec: ["sh /lab/setup.sh"]
+    # ---- switches (VLAN-aware Linux bridge) ----
+    hq-sw:
+      image: watchtek-node:latest
+      cap-add: [NET_ADMIN]
+      binds: [devices/hq-sw:/lab:ro]
+      exec: ["sh /lab/bridge.sh"]
+    br1-sw:
+      image: watchtek-node:latest
+      cap-add: [NET_ADMIN]
+      binds: [devices/br1-sw:/lab:ro]
+      exec: ["sh /lab/bridge.sh"]
+    br2-sw:
+      image: watchtek-node:latest
+      cap-add: [NET_ADMIN]
+      binds: [devices/br2-sw:/lab:ro]
+      exec: ["sh /lab/bridge.sh"]
+    # ---- hosts (alpine; values from env, see devices/hosts/setup.sh) ----
+    hq-h10:
+      image: alpine:3.20
+      cap-add: [NET_ADMIN]
+      env: { HOST_IP: 10.1.10.10/24, HOST_GW: 10.1.10.1 }
+      binds: [devices/hosts/setup.sh:/lab/setup.sh:ro]
+      exec: ["sh /lab/setup.sh"]
+    hq-h20:
+      image: alpine:3.20
+      cap-add: [NET_ADMIN]
+      env: { HOST_IP: 10.1.20.10/24, HOST_GW: 10.1.20.1 }
+      binds: [devices/hosts/setup.sh:/lab/setup.sh:ro]
+      exec: ["sh /lab/setup.sh"]
+    hq-srv30:
+      image: alpine:3.20
+      cap-add: [NET_ADMIN]
+      env: { HOST_IP: 10.1.30.10/24, HOST_GW: 10.1.30.1 }
+      binds: [devices/hosts/setup.sh:/lab/setup.sh:ro]
+      exec: ["sh /lab/setup.sh"]
+    br1-h10:
+      image: alpine:3.20
+      cap-add: [NET_ADMIN]
+      env: { HOST_IP: 10.2.10.10/24, HOST_GW: 10.2.10.1 }
+      binds: [devices/hosts/setup.sh:/lab/setup.sh:ro]
+      exec: ["sh /lab/setup.sh"]
+    br1-h20:
+      image: alpine:3.20
+      cap-add: [NET_ADMIN]
+      env: { HOST_IP: 10.2.20.10/24, HOST_GW: 10.2.20.1 }
+      binds: [devices/hosts/setup.sh:/lab/setup.sh:ro]
+      exec: ["sh /lab/setup.sh"]
+    br2-h10:
+      image: alpine:3.20
+      cap-add: [NET_ADMIN]
+      env: { HOST_IP: 10.3.10.10/24, HOST_GW: 10.3.10.1 }
+      binds: [devices/hosts/setup.sh:/lab/setup.sh:ro]
+      exec: ["sh /lab/setup.sh"]
+    br2-h20:
+      image: alpine:3.20
+      cap-add: [NET_ADMIN]
+      env: { HOST_IP: 10.3.20.10/24, HOST_GW: 10.3.20.1 }
+      binds: [devices/hosts/setup.sh:/lab/setup.sh:ro]
+      exec: ["sh /lab/setup.sh"]
+
+  links:
+    # WAN: router eth1 <-> isp-r eth1..3
+    - endpoints: ["hq-r:eth1", "isp-r:eth1"]
+    - endpoints: ["br1-r:eth1", "isp-r:eth2"]
+    - endpoints: ["br2-r:eth1", "isp-r:eth3"]
+    # LAN trunk: router eth2 <-> switch eth1
+    - endpoints: ["hq-r:eth2", "hq-sw:eth1"]
+    - endpoints: ["br1-r:eth2", "br1-sw:eth1"]
+    - endpoints: ["br2-r:eth2", "br2-sw:eth1"]
+    # access ports: switch eth2.. <-> host eth1
+    - endpoints: ["hq-sw:eth2", "hq-h10:eth1"]
+    - endpoints: ["hq-sw:eth3", "hq-h20:eth1"]
+    - endpoints: ["hq-sw:eth4", "hq-srv30:eth1"]
+    - endpoints: ["br1-sw:eth2", "br1-h10:eth1"]
+    - endpoints: ["br1-sw:eth3", "br1-h20:eth1"]
+    - endpoints: ["br2-sw:eth2", "br2-h10:eth1"]
+    - endpoints: ["br2-sw:eth3", "br2-h20:eth1"]

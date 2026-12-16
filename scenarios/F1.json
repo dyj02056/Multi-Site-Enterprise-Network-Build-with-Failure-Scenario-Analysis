@@ -1,0 +1,53 @@
+{
+  "id": "F1",
+  "title": "F1 본사 WAN 링크 다운",
+  "summary": "본사 라우터(hq-r)의 WAN 인터페이스 eth1을 내려 두 GRE/IPsec 터널을 동시에 끊는다. OSPF dead 타이머(40초)가 지나야 인접이 사라지므로 주입 명령 끝에 sleep 45를 넣어 관찰 시점을 맞춘다. 복구 시 기본 경로가 함께 사라지므로 default route를 다시 넣고 IKE 재협상을 기다린다(sleep 30). 정적 설정은 그대로이므로 정적 검증 대상이 아니다(런타임 전용).",
+  "inject": [
+    {
+      "node": "hq-r",
+      "cmd": "ip link set eth1 down; sleep 45"
+    }
+  ],
+  "recover": [
+    {
+      "node": "hq-r",
+      "cmd": "ip link set eth1 up; ip route replace default via 198.51.100.2; sleep 5; swanctl --list-sas 2>/dev/null | grep -q \"^to-br1.*ESTABLISHED\" || swanctl --initiate --child gre-br1 --timeout 10 >/dev/null 2>&1 || true; swanctl --list-sas 2>/dev/null | grep -q \"^to-br2.*ESTABLISHED\" || swanctl --initiate --child gre-br2 --timeout 10 >/dev/null 2>&1 || true; sleep 30"
+    }
+  ],
+  "probes": [
+    {
+      "name": "본사-지사1 ping",
+      "node": "hq-h10",
+      "cmd": "ping -c 3 -W 2 10.2.10.10",
+      "expectContains": "0% packet loss"
+    },
+    {
+      "name": "본사-지사2 ping",
+      "node": "hq-h10",
+      "cmd": "ping -c 3 -W 2 10.3.10.10",
+      "expectContains": "0% packet loss"
+    },
+    {
+      "name": "hq-r OSPF 인접",
+      "node": "hq-r",
+      "cmd": "vtysh -c \"show ip ospf neighbor\"",
+      "expectContains": "Full"
+    },
+    {
+      "name": "hq-r IPsec SA",
+      "node": "hq-r",
+      "cmd": "swanctl --list-sas",
+      "expectContains": "ESTABLISHED"
+    },
+    {
+      "name": "hq-r xfrm 상태(ESP 암호화)",
+      "node": "hq-r",
+      "cmd": "ip xfrm state",
+      "expectContains": "proto esp"
+    }
+  ],
+  "staticFault": null,
+  "rootCause": "hq-r의 WAN 인터페이스(eth1)가 다운되어 ISP로 가는 경로가 끊겼고, 두 터널을 지나는 트래픽이 중단된다. 두 터널 위의 OSPF 인접은 dead 타이머 만료로 해제된다. IPsec SA 자체는 DPD(dpd_delay 10초)가 유실을 감지할 때까지 ESTABLISHED로 남아 있을 수 있으므로, SA 즉시 소실을 보장하는 증상이 아니다. 지사 간 및 본사-지사 트래픽이 모두 중단된다.",
+  "fix": "eth1을 다시 올리고 기본 경로를 복원한 뒤 IKE SA를 재협상한다. OSPF 인접은 hello 교환 후 Full로 복귀한다.",
+  "prevention": "이중 WAN 회선 또는 백업 터널을 두고, 인터페이스 상태 알림(SNMP trap/syslog)과 BFD로 장애를 dead 타이머보다 빨리 감지한다."
+}

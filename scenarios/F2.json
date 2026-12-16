@@ -1,0 +1,56 @@
+{
+  "id": "F2",
+  "title": "F2 OSPF 타이머 불일치",
+  "summary": "지사1 라우터(br1-r)의 GRE 인터페이스 OSPF hello를 5초, dead를 20초로 바꿔 본사(10/40)와 불일치시킨다. 인접이 끊기는 데 본사 dead 40초가 필요하므로 주입 명령 끝에 sleep 45를 넣어 관찰한다. 복구 후에도 인접 재형성을 위해 sleep 30 한다. 정적 검증 ospfTimers가 같은 오류를 잡아야 한다.",
+  "inject": [
+    {
+      "node": "br1-r",
+      "cmd": "vtysh -c \"configure terminal\" -c \"interface gre-hq\" -c \"ip ospf hello-interval 5\" -c \"ip ospf dead-interval 20\"; sleep 45"
+    }
+  ],
+  "recover": [
+    {
+      "node": "br1-r",
+      "cmd": "vtysh -c \"configure terminal\" -c \"interface gre-hq\" -c \"ip ospf hello-interval 10\" -c \"ip ospf dead-interval 40\"; sleep 30"
+    }
+  ],
+  "probes": [
+    {
+      "name": "hq-r OSPF 인접",
+      "node": "hq-r",
+      "cmd": "vtysh -c \"show ip ospf neighbor\"",
+      "expectContains": "Full"
+    },
+    {
+      "name": "br1-r gre-hq OSPF 타이머",
+      "node": "br1-r",
+      "cmd": "vtysh -c \"show ip ospf interface gre-hq\"",
+      "expectContains": "Hello 10s, Dead 40s"
+    },
+    {
+      "name": "본사-지사1 ping",
+      "node": "hq-h10",
+      "cmd": "ping -c 3 -W 2 10.2.10.10",
+      "expectContains": "0% packet loss"
+    },
+    {
+      "name": "hq-r 지사1 경로",
+      "node": "hq-r",
+      "cmd": "vtysh -c \"show ip route 10.2.10.0/24\"",
+      "expectContains": "gre-br1"
+    }
+  ],
+  "staticFault": {
+    "edits": [
+      {
+        "file": "devices/br1-r/frr.conf",
+        "find": " ip ospf hello-interval 10\n ip ospf dead-interval 40\n",
+        "replace": " ip ospf hello-interval 5\n ip ospf dead-interval 20\n"
+      }
+    ],
+    "expectCheck": "ospfTimers"
+  },
+  "rootCause": "OSPF는 인접 라우터 간 hello/dead 간격이 같아야 인접을 맺는다. br1-r만 5/20초로 바뀌어 hq-r(10/40초)이 보내는 hello를 받아들이지 않아 인접이 해제되었고 지사1 경로가 사라졌다.",
+  "fix": "br1-r gre-hq 인터페이스의 hello를 10, dead를 40으로 되돌린다. 인접이 Full로 복귀하면 경로가 다시 학습된다.",
+  "prevention": "모든 터널 인터페이스의 OSPF 타이머를 템플릿으로 고정하고, 배포 전 정적 검증(ospfTimers)으로 불일치를 차단한다."
+}

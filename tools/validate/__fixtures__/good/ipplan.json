@@ -1,0 +1,198 @@
+{
+  "vlans": [
+    {
+      "id": 10,
+      "name": "users",
+      "subnets": {
+        "hq": "10.1.10.0/24",
+        "br1": "10.2.10.0/24"
+      }
+    },
+    {
+      "id": 20,
+      "name": "staff",
+      "subnets": {
+        "hq": "10.1.20.0/24",
+        "br1": "10.2.20.0/24"
+      }
+    },
+    {
+      "id": 30,
+      "name": "servers",
+      "subnets": {
+        "hq": "10.1.30.0/24"
+      }
+    },
+    {
+      "id": 99,
+      "name": "mgmt",
+      "subnets": {
+        "hq": "10.1.99.0/24",
+        "br1": "10.2.99.0/24"
+      }
+    }
+  ],
+  "wan": [
+    {
+      "a": "hq-r",
+      "b": "isp-r",
+      "subnet": "198.51.100.0/30"
+    },
+    {
+      "a": "br1-r",
+      "b": "isp-r",
+      "subnet": "198.51.100.4/30"
+    }
+  ],
+  "tunnels": [
+    {
+      "a": "hq-r",
+      "b": "br1-r",
+      "subnet": "172.16.1.0/30"
+    }
+  ],
+  "devices": [
+    {
+      "name": "hq-r",
+      "role": "router",
+      "site": "hq",
+      "interfaces": [
+        {
+          "name": "eth1",
+          "ip": "198.51.100.1/30"
+        },
+        {
+          "name": "eth2"
+        },
+        {
+          "name": "vlan10",
+          "ip": "10.1.10.1/24",
+          "vlan": 10
+        },
+        {
+          "name": "vlan20",
+          "ip": "10.1.20.1/24",
+          "vlan": 20
+        },
+        {
+          "name": "vlan30",
+          "ip": "10.1.30.1/24",
+          "vlan": 30
+        },
+        {
+          "name": "vlan99",
+          "ip": "10.1.99.1/24",
+          "vlan": 99
+        },
+        {
+          "name": "gre-br1",
+          "ip": "172.16.1.1/30"
+        },
+        {
+          "name": "lo",
+          "ip": "10.255.0.1/32"
+        }
+      ]
+    },
+    {
+      "name": "br1-r",
+      "role": "router",
+      "site": "br1",
+      "interfaces": [
+        {
+          "name": "eth1",
+          "ip": "198.51.100.6/30"
+        },
+        {
+          "name": "eth2"
+        },
+        {
+          "name": "vlan10",
+          "ip": "10.2.10.1/24",
+          "vlan": 10
+        },
+        {
+          "name": "vlan20",
+          "ip": "10.2.20.1/24",
+          "vlan": 20
+        },
+        {
+          "name": "vlan99",
+          "ip": "10.2.99.1/24",
+          "vlan": 99
+        },
+        {
+          "name": "gre-hq",
+          "ip": "172.16.1.2/30"
+        },
+        {
+          "name": "lo",
+          "ip": "10.255.0.2/32"
+        }
+      ]
+    },
+    {
+      "name": "isp-r",
+      "role": "router",
+      "site": "isp",
+      "interfaces": [
+        {
+          "name": "eth1",
+          "ip": "198.51.100.2/30"
+        },
+        {
+          "name": "eth2",
+          "ip": "198.51.100.5/30"
+        }
+      ]
+    },
+    {
+      "name": "hq-sw",
+      "role": "switch",
+      "site": "hq",
+      "interfaces": [
+        {
+          "name": "br0.99",
+          "ip": "10.1.99.2/24",
+          "vlan": 99
+        }
+      ]
+    },
+    {
+      "name": "br1-sw",
+      "role": "switch",
+      "site": "br1",
+      "interfaces": [
+        {
+          "name": "br0.99",
+          "ip": "10.2.99.2/24",
+          "vlan": 99
+        }
+      ]
+    },
+    {
+      "name": "hq-h10",
+      "role": "host",
+      "site": "hq",
+      "interfaces": [
+        {
+          "name": "eth1",
+          "ip": "10.1.10.10/24",
+          "vlan": 10
+        }
+      ]
+    },
+    {
+      "name": "br1-h10",
+      "role": "host",
+      "site": "br1",
+      "interfaces": [
+        {
+          "name": "eth1",
+          "ip": "10.2.10.10/24",
+          "vlan": 10
+        }
+      ]
+    }
+  ]
+}
