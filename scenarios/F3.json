@@ -49,7 +49,7 @@
       "name": "본사-지사2 ping (통제: 장애 중에도 통과할 수 있음)",
       "node": "hq-h10",
       "cmd": "ping -c 3 -W 2 10.3.10.10",
-      "expectContains": "0% packet loss"
+      "expectContains": " 0% packet loss"
     }
   ],
   "staticFault": {

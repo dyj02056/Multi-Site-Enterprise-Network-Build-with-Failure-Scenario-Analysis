@@ -31,7 +31,7 @@
       "name": "본사-지사1 ping",
       "node": "hq-h10",
       "cmd": "ping -c 3 -W 2 10.2.10.10",
-      "expectContains": "0% packet loss"
+      "expectContains": " 0% packet loss"
     },
     {
       "name": "hq-r 지사1 경로",

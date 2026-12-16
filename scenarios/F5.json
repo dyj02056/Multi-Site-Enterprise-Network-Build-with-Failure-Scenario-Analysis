@@ -32,7 +32,7 @@
       "name": "지사1-본사 ping (통제: 장애 중에도 통과)",
       "node": "br1-h10",
       "cmd": "ping -c 3 -W 2 10.1.10.10",
-      "expectContains": "0% packet loss"
+      "expectContains": " 0% packet loss"
     }
   ],
   "staticFault": {

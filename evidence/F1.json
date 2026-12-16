@@ -1,0 +1,150 @@
+{
+  "scenarioId": "F1",
+  "ranAt": "2026-12-16T07:14:46.242Z",
+  "env": "codespaces:830990f",
+  "phases": {
+    "baseline": [
+      {
+        "name": "본사-지사1 ping",
+        "node": "hq-h10",
+        "cmd": "ping -c 3 -W 2 10.2.10.10",
+        "code": 0,
+        "output": "PING 10.2.10.10 (10.2.10.10): 56 data bytes\n64 bytes from 10.2.10.10: seq=2 ttl=62 time=0.331 ms\n\n--- 10.2.10.10 ping statistics ---\n3 packets transmitted, 1 packets received, 66% packet loss\nround-trip min/avg/max = 0.331/0.331/0.331 ms\n",
+        "truncated": false,
+        "passed": false
+      },
+      {
+        "name": "본사-지사2 ping",
+        "node": "hq-h10",
+        "cmd": "ping -c 3 -W 2 10.3.10.10",
+        "code": 0,
+        "output": "PING 10.3.10.10 (10.3.10.10): 56 data bytes\n64 bytes from 10.3.10.10: seq=2 ttl=62 time=0.389 ms\n\n--- 10.3.10.10 ping statistics ---\n3 packets transmitted, 1 packets received, 66% packet loss\nround-trip min/avg/max = 0.389/0.389/0.389 ms\n",
+        "truncated": false,
+        "passed": false
+      },
+      {
+        "name": "hq-r OSPF 인접",
+        "node": "hq-r",
+        "cmd": "vtysh -c \"show ip ospf neighbor\"",
+        "code": 0,
+        "output": "\nNeighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.255.0.2        1 Full/-          11.315s           38.684s 172.16.1.2      gre-br1:172.16.1.1                   0     0     0\n10.255.0.3        1 Full/-          7.628s            32.370s 172.16.2.2      gre-br2:172.16.2.1                   0     0     0\n\n",
+        "truncated": false,
+        "passed": true
+      },
+      {
+        "name": "hq-r IPsec SA",
+        "node": "hq-r",
+        "cmd": "swanctl --list-sas",
+        "code": 0,
+        "output": "to-br2: #2, ESTABLISHED, IKEv2, c2aeecd9531a6bf7_i* a7159d671e5de088_r\n  local  'hq-r' @ 198.51.100.1[4500]\n  remote 'br2-r' @ 198.51.100.10[4500]\n  AES_CBC-256/HMAC_SHA2_256_128/PRF_HMAC_SHA2_256/MODP_2048\n  established 12s ago, rekeying in 13271s\n  gre-br2: #2, reqid 2, INSTALLED, TRANSPORT, ESP:AES_CBC-256/HMAC_SHA2_256_128\n    installed 12s ago, rekeying in 3326s, expires in 3948s\n    in  c9e6a6cb,   1080 bytes,    12 packets,     2s ago\n    out c27631dd,   1336 bytes,    12 packets,     2s ago\n    local  198.51.100.1/32[gre]\n    remote 198.51.100.10/32[gre]\nto-br1: #1, ESTABLISHED, IKEv2, f4d07375b5be1a83_i* 13617022db6205d5_r\n  local  'hq-r' @ 198.51.100.1[4500]\n  remote 'br1-r' @ 198.51.100.6[4500]\n  AES_CBC-256/HMAC_SHA2_256_128/PRF_HMAC_SHA2_256/MODP_2048\n  established 12s ago, rekeying in 13134s\n  gre-br1: #1, reqid 1, INSTALLED, TRANSPORT, ESP:AES_CBC-256/HMAC_SHA2_256_128\n    installed 12s ago, rekeying in 3384s, expires in 3948s\n    in  c0f5f556,   1140 bytes,    13 packets,     1s ago\n    out ce6304d0,   1344 bytes,    13 packets,     3s ago\n    local  198.51.100.1/32[gre]\n    remote 198.51.100.6/32[gre]\n",
+        "truncated": false,
+        "passed": true
+      },
+      {
+        "name": "hq-r xfrm 상태(ESP 암호화)",
+        "node": "hq-r",
+        "cmd": "ip xfrm state",
+        "code": 0,
+        "output": "src 198.51.100.1 dst 198.51.100.10\n\tproto esp spi 0xc27631dd reqid 2 mode transport\n\treplay-window 0 \n\tauth-trunc hmac(sha256) 0x7f225a4a24cf6c944c614c283bae4b54b20ac9f05988a9ee90cf86db82824087 128\n\tenc cbc(aes) 0xdf5606c28349d928e46578d08564b466234dc3c2fcf3dfd0b8cce8ecb48a5514\n\tlastused 2026-12-16 07:14:52\n\tanti-replay context: seq 0x0, oseq 0xc, bitmap 0x00000000\n\tsel src 198.51.100.1/32 dst 198.51.100.10/32 \nsrc 198.51.100.10 dst 198.51.100.1\n\tproto esp spi 0xc9e6a6cb reqid 2 mode transport\n\treplay-window 32 \n\tauth-trunc hmac(sha256) 0x9272081039ab87c3add132d60ee6622f02b7427154e99558bfdd57458ff0763f 128\n\tenc cbc(aes) 0xfaada628dfe5b6893e7304a2e03768c3f63aaa1b3ddd23570951d05eba2d5fa7\n\tlastused 2026-12-16 07:14:52\n\tanti-replay context: seq 0xc, oseq 0x0, bitmap 0x00000fff\n\tsel src 198.51.100.10/32 dst 198.51.100.1/32 \nsrc 198.51.100.1 dst 198.51.100.6\n\tproto esp spi 0xce6304d0 reqid 1 mode transport\n\treplay-window 0 \n\tauth-trunc hmac(sha256) 0x2ed6ccfda250d8845dc76100051a79da6a0a851568f5d895fa925f72ef67d4f9 128\n\tenc cbc(aes) 0xefe3c328295970b801be072af58930cf5c308fec959b1ba8eb5afc095f49616a\n\tlastused 2026-12-16 07:14:51\n\tanti-replay context: seq 0x0, oseq 0xd, bitmap 0x00000000\n\tsel src 198.51.100.1/32 dst 198.51.100.6/32 \nsrc 198.51.100.6 dst 198.51.100.1\n\tproto esp spi 0xc0f5f556 reqid 1 mode transport\n\treplay-window 32 \n\tauth-trunc hmac(sha256) 0x28425772f3ffad1287e8217ef407fda7319cca0fef2fc40cc9cada98ecff37c4 128\n\tenc cbc(aes) 0x4f1bee6e6ea826f61a0a4d8da076ae92af36e5bb956869bf7faa516bf655477e\n\tlastused 2026-12-16 07:14:53\n\tanti-replay context: seq 0xd, oseq 0x0, bitmap 0x00001fff\n\tsel src 198.51.100.6/32 dst 198.51.100.1/32 \n",
+        "truncated": false,
+        "passed": true
+      }
+    ],
+    "fault": [
+      {
+        "name": "본사-지사1 ping",
+        "node": "hq-h10",
+        "cmd": "ping -c 3 -W 2 10.2.10.10",
+        "code": 1,
+        "output": "PING 10.2.10.10 (10.2.10.10): 56 data bytes\n\n--- 10.2.10.10 ping statistics ---\n3 packets transmitted, 0 packets received, 100% packet loss\n",
+        "truncated": false,
+        "passed": true
+      },
+      {
+        "name": "본사-지사2 ping",
+        "node": "hq-h10",
+        "cmd": "ping -c 3 -W 2 10.3.10.10",
+        "code": 1,
+        "output": "PING 10.3.10.10 (10.3.10.10): 56 data bytes\n\n--- 10.3.10.10 ping statistics ---\n3 packets transmitted, 0 packets received, 100% packet loss\n",
+        "truncated": false,
+        "passed": true
+      },
+      {
+        "name": "hq-r OSPF 인접",
+        "node": "hq-r",
+        "cmd": "vtysh -c \"show ip ospf neighbor\"",
+        "code": 0,
+        "output": "\nNeighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n\n",
+        "truncated": false,
+        "passed": false
+      },
+      {
+        "name": "hq-r IPsec SA",
+        "node": "hq-r",
+        "cmd": "swanctl --list-sas",
+        "code": 0,
+        "output": "to-br2: #2, ESTABLISHED, IKEv2, c2aeecd9531a6bf7_i* a7159d671e5de088_r\n  local  'hq-r' @ 172.20.20.7[4500]\n  remote 'br2-r' @ 172.20.20.11[4500]\n  AES_CBC-256/HMAC_SHA2_256_128/PRF_HMAC_SHA2_256/MODP_2048\n  established 65s ago, rekeying in 13218s\n  gre-br2: #2, reqid 1, INSTALLED, TRANSPORT, ESP:AES_CBC-256/HMAC_SHA2_256_128\n    installed 65s ago, rekeying in 3273s, expires in 3895s\n    in  c9e6a6cb,   1080 bytes,    12 packets,    55s ago\n    out c27631dd,   1336 bytes,    12 packets,    55s ago\n    local  172.20.20.7/32[gre]\n    remote 172.20.20.11/32[gre]\nto-br1: #1, ESTABLISHED, IKEv2, f4d07375b5be1a83_i* 13617022db6205d5_r\n  local  'hq-r' @ 172.20.20.7[4500]\n  remote 'br1-r' @ 172.20.20.2[4500]\n  AES_CBC-256/HMAC_SHA2_256_128/PRF_HMAC_SHA2_256/MODP_2048\n  established 65s ago, rekeying in 13081s\n  gre-br1: #1, reqid 3, INSTALLED, TRANSPORT, ESP:AES_CBC-256/HMAC_SHA2_256_128\n    installed 65s ago, rekeying in 3331s, expires in 3895s\n    in  c0f5f556,   1140 bytes,    13 packets,    54s ago\n    out ce6304d0,   1344 bytes,    13 packets,    56s ago\n    local  172.20.20.7/32[gre]\n    remote 172.20.20.2/32[gre]\n",
+        "truncated": false,
+        "passed": true
+      },
+      {
+        "name": "hq-r xfrm 상태(ESP 암호화)",
+        "node": "hq-r",
+        "cmd": "ip xfrm state",
+        "code": 0,
+        "output": "src 172.20.20.7 dst 172.20.20.11\n\tproto esp spi 0xc27631dd reqid 1 mode transport\n\treplay-window 0 \n\tauth-trunc hmac(sha256) 0x7f225a4a24cf6c944c614c283bae4b54b20ac9f05988a9ee90cf86db82824087 128\n\tenc cbc(aes) 0xdf5606c28349d928e46578d08564b466234dc3c2fcf3dfd0b8cce8ecb48a5514\n\tanti-replay context: seq 0x0, oseq 0xc, bitmap 0x00000000\n\tsel src 172.20.20.7/32 dst 172.20.20.11/32 \nsrc 172.20.20.11 dst 172.20.20.7\n\tproto esp spi 0xc9e6a6cb reqid 1 mode transport\n\treplay-window 32 \n\tauth-trunc hmac(sha256) 0x9272081039ab87c3add132d60ee6622f02b7427154e99558bfdd57458ff0763f 128\n\tenc cbc(aes) 0xfaada628dfe5b6893e7304a2e03768c3f63aaa1b3ddd23570951d05eba2d5fa7\n\tanti-replay context: seq 0xc, oseq 0x0, bitmap 0x00000fff\n\tsel src 172.20.20.11/32 dst 172.20.20.7/32 \nsrc 172.20.20.7 dst 172.20.20.2\n\tproto esp spi 0xce6304d0 reqid 3 mode transport\n\treplay-window 0 \n\tauth-trunc hmac(sha256) 0x2ed6ccfda250d8845dc76100051a79da6a0a851568f5d895fa925f72ef67d4f9 128\n\tenc cbc(aes) 0xefe3c328295970b801be072af58930cf5c308fec959b1ba8eb5afc095f49616a\n\tanti-replay context: seq 0x0, oseq 0xd, bitmap 0x00000000\n\tsel src 172.20.20.7/32 dst 172.20.20.2/32 \nsrc 172.20.20.2 dst 172.20.20.7\n\tproto esp spi 0xc0f5f556 reqid 3 mode transport\n\treplay-window 32 \n\tauth-trunc hmac(sha256) 0x28425772f3ffad1287e8217ef407fda7319cca0fef2fc40cc9cada98ecff37c4 128\n\tenc cbc(aes) 0x4f1bee6e6ea826f61a0a4d8da076ae92af36e5bb956869bf7faa516bf655477e\n\tanti-replay context: seq 0xd, oseq 0x0, bitmap 0x00001fff\n\tsel src 172.20.20.2/32 dst 172.20.20.7/32 \n",
+        "truncated": false,
+        "passed": true
+      }
+    ],
+    "recovered": [
+      {
+        "name": "본사-지사1 ping",
+        "node": "hq-h10",
+        "cmd": "ping -c 3 -W 2 10.2.10.10",
+        "code": 0,
+        "output": "PING 10.2.10.10 (10.2.10.10): 56 data bytes\n64 bytes from 10.2.10.10: seq=0 ttl=62 time=0.205 ms\n64 bytes from 10.2.10.10: seq=1 ttl=62 time=0.169 ms\n64 bytes from 10.2.10.10: seq=2 ttl=62 time=0.178 ms\n\n--- 10.2.10.10 ping statistics ---\n3 packets transmitted, 3 packets received, 0% packet loss\nround-trip min/avg/max = 0.169/0.184/0.205 ms\n",
+        "truncated": false,
+        "passed": true
+      },
+      {
+        "name": "본사-지사2 ping",
+        "node": "hq-h10",
+        "cmd": "ping -c 3 -W 2 10.3.10.10",
+        "code": 0,
+        "output": "PING 10.3.10.10 (10.3.10.10): 56 data bytes\n64 bytes from 10.3.10.10: seq=0 ttl=62 time=0.238 ms\n64 bytes from 10.3.10.10: seq=1 ttl=62 time=0.178 ms\n64 bytes from 10.3.10.10: seq=2 ttl=62 time=0.205 ms\n\n--- 10.3.10.10 ping statistics ---\n3 packets transmitted, 3 packets received, 0% packet loss\nround-trip min/avg/max = 0.178/0.207/0.238 ms\n",
+        "truncated": false,
+        "passed": true
+      },
+      {
+        "name": "hq-r OSPF 인접",
+        "node": "hq-r",
+        "cmd": "vtysh -c \"show ip ospf neighbor\"",
+        "code": 0,
+        "output": "\nNeighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.255.0.2        1 Full/-          34.023s           35.977s 172.16.1.2      gre-br1:172.16.1.1                   0     0     0\n10.255.0.3        1 Full/-          36.803s           39.661s 172.16.2.2      gre-br2:172.16.2.1                   0     0     0\n\n",
+        "truncated": false,
+        "passed": true
+      },
+      {
+        "name": "hq-r IPsec SA",
+        "node": "hq-r",
+        "cmd": "swanctl --list-sas",
+        "code": 0,
+        "output": "to-br2: #2, ESTABLISHED, IKEv2, c2aeecd9531a6bf7_i* a7159d671e5de088_r\n  local  'hq-r' @ 172.20.20.7[4500]\n  remote 'br2-r' @ 172.20.20.11[4500]\n  AES_CBC-256/HMAC_SHA2_256_128/PRF_HMAC_SHA2_256/MODP_2048\n  established 105s ago, rekeying in 13178s\n  gre-br2: #2, reqid 1, INSTALLED, TRANSPORT, ESP:AES_CBC-256/HMAC_SHA2_256_128\n    installed 105s ago, rekeying in 3233s, expires in 3855s\n    in  c9e6a6cb,   1080 bytes,    12 packets,    95s ago\n    out c27631dd,   1336 bytes,    12 packets,    95s ago\n    local  172.20.20.7/32[gre]\n    remote 172.20.20.11/32[gre]\nto-br1: #1, ESTABLISHED, IKEv2, f4d07375b5be1a83_i* 13617022db6205d5_r\n  local  'hq-r' @ 172.20.20.7[4500]\n  remote 'br1-r' @ 172.20.20.2[4500]\n  AES_CBC-256/HMAC_SHA2_256_128/PRF_HMAC_SHA2_256/MODP_2048\n  established 105s ago, rekeying in 13041s\n  gre-br1: #1, reqid 3, INSTALLED, TRANSPORT, ESP:AES_CBC-256/HMAC_SHA2_256_128\n    installed 105s ago, rekeying in 3291s, expires in 3855s\n    in  c0f5f556,   1140 bytes,    13 packets,    94s ago\n    out ce6304d0,   1344 bytes,    13 packets,    96s ago\n    local  172.20.20.7/32[gre]\n    remote 172.20.20.2/32[gre]\n",
+        "truncated": false,
+        "passed": true
+      },
+      {
+        "name": "hq-r xfrm 상태(ESP 암호화)",
+        "node": "hq-r",
+        "cmd": "ip xfrm state",
+        "code": 0,
+        "output": "src 172.20.20.7 dst 172.20.20.11\n\tproto esp spi 0xc27631dd reqid 1 mode transport\n\treplay-window 0 \n\tauth-trunc hmac(sha256) 0x7f225a4a24cf6c944c614c283bae4b54b20ac9f05988a9ee90cf86db82824087 128\n\tenc cbc(aes) 0xdf5606c28349d928e46578d08564b466234dc3c2fcf3dfd0b8cce8ecb48a5514\n\tanti-replay context: seq 0x0, oseq 0xc, bitmap 0x00000000\n\tsel src 172.20.20.7/32 dst 172.20.20.11/32 \nsrc 172.20.20.11 dst 172.20.20.7\n\tproto esp spi 0xc9e6a6cb reqid 1 mode transport\n\treplay-window 32 \n\tauth-trunc hmac(sha256) 0x9272081039ab87c3add132d60ee6622f02b7427154e99558bfdd57458ff0763f 128\n\tenc cbc(aes) 0xfaada628dfe5b6893e7304a2e03768c3f63aaa1b3ddd23570951d05eba2d5fa7\n\tanti-replay context: seq 0xc, oseq 0x0, bitmap 0x00000fff\n\tsel src 172.20.20.11/32 dst 172.20.20.7/32 \nsrc 172.20.20.7 dst 172.20.20.2\n\tproto esp spi 0xce6304d0 reqid 3 mode transport\n\treplay-window 0 \n\tauth-trunc hmac(sha256) 0x2ed6ccfda250d8845dc76100051a79da6a0a851568f5d895fa925f72ef67d4f9 128\n\tenc cbc(aes) 0xefe3c328295970b801be072af58930cf5c308fec959b1ba8eb5afc095f49616a\n\tanti-replay context: seq 0x0, oseq 0xd, bitmap 0x00000000\n\tsel src 172.20.20.7/32 dst 172.20.20.2/32 \nsrc 172.20.20.2 dst 172.20.20.7\n\tproto esp spi 0xc0f5f556 reqid 3 mode transport\n\treplay-window 32 \n\tauth-trunc hmac(sha256) 0x28425772f3ffad1287e8217ef407fda7319cca0fef2fc40cc9cada98ecff37c4 128\n\tenc cbc(aes) 0x4f1bee6e6ea826f61a0a4d8da076ae92af36e5bb956869bf7faa516bf655477e\n\tanti-replay context: seq 0xd, oseq 0x0, bitmap 0x00001fff\n\tsel src 172.20.20.2/32 dst 172.20.20.7/32 \n",
+        "truncated": false,
+        "passed": true
+      }
+    ]
+  },
+  "injectOk": true,
+  "recoverOk": true
+}

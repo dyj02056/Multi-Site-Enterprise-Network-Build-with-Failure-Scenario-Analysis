@@ -18,7 +18,7 @@
     {
       "name": "hq-srv30 tcp 80 리스너 준비",
       "node": "hq-srv30",
-      "cmd": "ps | grep -q \"[n]c -l -p 80\" || (nohup sh -c \"while true; do nc -l -p 80 >/dev/null 2>&1; done\" >/dev/null 2>&1 &); sleep 2; echo listener-ready",
+      "cmd": "[ -f /tmp/l80 ] || { touch /tmp/l80; (nohup sh -c \"while true; do nc -l -p 80 >/dev/null 2>&1; done\" >/dev/null 2>&1 &); }; sleep 2; echo listener-ready",
       "expectContains": "listener-ready"
     },
     {
@@ -31,7 +31,7 @@
       "name": "hq-h20 -> hq-srv30 ping (통제: 장애 중에도 통과)",
       "node": "hq-h20",
       "cmd": "ping -c 3 -W 2 10.1.30.10",
-      "expectContains": "0% packet loss"
+      "expectContains": " 0% packet loss"
     },
     {
       "name": "hq-r forward 체인 첫 서버망 규칙",
