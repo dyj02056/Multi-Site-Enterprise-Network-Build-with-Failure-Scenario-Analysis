@@ -52,7 +52,7 @@ describe('환경/배포 설정', () => {
   it('devcontainer.json 은 유효한 JSON 이고 privileged 이다', () => {
     const dc = JSON.parse(read('.devcontainer/devcontainer.json'));
     expect(dc.privileged).toBe(true);
-    expect(dc.image).toBe('mcr.microsoft.com/devcontainers/base:ubuntu');
+    expect(dc.image).toBe('mcr.microsoft.com/devcontainers/base:ubuntu-24.04');
     expect(dc.hostRequirements.cpus).toBe(2);
     expect(Object.keys(dc.features).join(' ')).toContain('docker-in-docker');
     expect(dc.postCreateCommand).toContain('containerlab.dev/setup');
