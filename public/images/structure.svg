@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-label="프로젝트 구조도: 설정과 시나리오가 검증기와 하네스를 거쳐 증거와 웹 포털로 이어지는 흐름">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#14325c"/></marker>
+  </defs>
+  <rect width="1200" height="700" rx="24" fill="#f6fafe"/>
+  <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif" text-anchor="middle">
+    <text x="600" y="48" font-size="28" font-weight="800" fill="#14325c">프로젝트 구조도 · 데이터가 흘러가는 방향</text>
+    <!-- arrows -->
+    <g stroke="#14325c" stroke-width="4" fill="none" marker-end="url(#ar)">
+      <path d="M180 240 V330 H410"/><path d="M300 520 H410"/><path d="M690 520 H800"/><path d="M930 450 V402"/>
+    </g>
+    <!-- lab -->
+    <g transform="translate(60 100)"><rect width="240" height="140" rx="18" fill="#fff" stroke="#2b7de9" stroke-width="4"/>
+      <rect x="20" y="26" width="48" height="14" rx="4" fill="#2b7de9"/><rect x="20" y="46" width="48" height="14" rx="4" fill="#6aa8f2"/><rect x="20" y="66" width="48" height="14" rx="4" fill="#a9ceff"/>
+      <text x="86" y="44" text-anchor="start" font-size="26" font-weight="800" fill="#14325c">lab/</text>
+      <text x="120" y="92" font-size="17" fill="#3b4a63">네트워크 설정 원본</text><text x="120" y="116" font-size="15" fill="#3b4a63">라우터 4 · 스위치 3 · 호스트 7</text></g>
+    <!-- scenarios -->
+    <g transform="translate(60 460)"><rect width="240" height="140" rx="18" fill="#fff" stroke="#f59e0b" stroke-width="4"/>
+      <path d="M40 40 L24 70 H36 L30 92 L52 62 H40 L48 40 Z" fill="#f59e0b"/>
+      <text x="70" y="62" text-anchor="start" font-size="26" font-weight="800" fill="#14325c">scenarios/</text>
+      <text x="120" y="98" font-size="17" fill="#3b4a63">장애 시나리오 F1 ~ F5</text><text x="120" y="122" font-size="15" fill="#3b4a63">주입·복구·검사 명령</text></g>
+    <!-- validate -->
+    <g transform="translate(410 260)"><rect width="280" height="140" rx="18" fill="#fff" stroke="#0fa393" stroke-width="4"/>
+      <path d="M32 54 L42 64 L60 42" stroke="#0fa393" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="76" y="60" text-anchor="start" font-size="24" font-weight="800" fill="#14325c">tools/validate</text>
+      <text x="140" y="98" font-size="17" fill="#3b4a63">정적 검증기 (오류 8종)</text><text x="140" y="122" font-size="15" fill="#3b4a63">IP 중복 · 타이머 · PSK · ACL ...</text></g>
+    <!-- harness -->
+    <g transform="translate(410 450)"><rect width="280" height="140" rx="18" fill="#fff" stroke="#6d4de0" stroke-width="4"/>
+      <rect x="22" y="34" width="34" height="26" rx="5" fill="#6d4de0"/><path d="M30 68 H48 M39 60 V68" stroke="#6d4de0" stroke-width="5"/>
+      <text x="76" y="60" text-anchor="start" font-size="24" font-weight="800" fill="#14325c">harness/</text>
+      <text x="140" y="98" font-size="17" fill="#3b4a63">실행기: 주입 → 관찰 → 복구</text><text x="140" y="122" font-size="15" fill="#3b4a63">컨테이너랩에 명령 전달</text></g>
+    <!-- evidence -->
+    <g transform="translate(800 450)"><rect width="260" height="140" rx="18" fill="#fff" stroke="#e5484d" stroke-width="4"/>
+      <rect x="24" y="30" width="12" height="26" rx="2" fill="#e5484d"/><rect x="42" y="20" width="12" height="36" rx="2" fill="#e5484d"/><rect x="60" y="38" width="12" height="18" rx="2" fill="#e5484d"/>
+      <text x="90" y="54" text-anchor="start" font-size="26" font-weight="800" fill="#14325c">evidence/</text>
+      <text x="130" y="98" font-size="17" fill="#3b4a63">실제 실행 결과 (JSON)</text><text x="130" y="122" font-size="15" fill="#3b4a63">거짓 없이 있는 그대로</text></g>
+    <!-- portal -->
+    <g transform="translate(800 260)"><rect width="260" height="140" rx="18" fill="#fff" stroke="#14325c" stroke-width="4"/>
+      <rect x="22" y="26" width="46" height="34" rx="5" fill="#dbeafe" stroke="#14325c" stroke-width="3"/><path d="M22 36 H68" stroke="#14325c" stroke-width="3"/>
+      <text x="82" y="54" text-anchor="start" font-size="26" font-weight="800" fill="#14325c">src/ (포털)</text>
+      <text x="130" y="98" font-size="17" fill="#3b4a63">Next.js 웹 대시보드</text><text x="130" y="122" font-size="15" fill="#3b4a63">Vercel에 배포</text></g>
+    <!-- docs/e2e -->
+    <g transform="translate(1000 80)"><rect width="160" height="90" rx="16" fill="#fff" stroke="#9aa9bd" stroke-width="3"/><text x="80" y="42" font-size="20" font-weight="800" fill="#14325c">docs/</text><text x="80" y="68" font-size="14" fill="#3b4a63">계획·검토·리포트</text></g>
+    <g transform="translate(800 80)"><rect width="170" height="90" rx="16" fill="#fff" stroke="#9aa9bd" stroke-width="3"/><text x="85" y="42" font-size="20" font-weight="800" fill="#14325c">e2e/</text><text x="85" y="68" font-size="14" fill="#3b4a63">화면 자동 테스트</text></g>
+    <text x="600" y="672" font-size="17" fill="#3b4a63">설정과 시나리오가 단일 원본이며, 검증기 · 실행기 · 포털이 모두 같은 원본을 읽습니다.</text>
+  </g>
+</svg>

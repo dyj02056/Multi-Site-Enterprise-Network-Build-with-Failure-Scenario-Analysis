@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 230" role="img" aria-label="진행 순서: 설정 작성, 자동 검증, 가상망 실행, 장애 주입, 결과 분석 포털">
+  <rect width="1200" height="230" rx="24" fill="#effaf7"/>
+  <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif" text-anchor="middle">
+    <g stroke="#0fa393" stroke-width="5" stroke-linecap="round" fill="none"><path d="M205 100 H243 M231 90 L243 100 L231 110"/><path d="M445 100 H483 M471 90 L483 100 L471 110"/><path d="M685 100 H723 M711 90 L723 100 L711 110"/><path d="M925 100 H963 M951 90 L963 100 L951 110"/></g>
+    <g transform="translate(120 0)"><circle cx="0" cy="92" r="52" fill="#dbeafe"/><rect x="-20" y="64" width="40" height="52" rx="6" fill="#fff" stroke="#2b7de9" stroke-width="4"/><path d="M-11 80 H11 M-11 91 H11 M-11 102 H3" stroke="#2b7de9" stroke-width="4" stroke-linecap="round"/>
+      <text y="176" font-size="22" font-weight="800" fill="#14325c">① 설정 작성</text><text y="204" font-size="16" fill="#3b4a63">장비별 설정 파일</text></g>
+    <g transform="translate(360 0)"><circle cx="0" cy="92" r="52" fill="#d9f5ef"/><rect x="-22" y="66" width="44" height="52" rx="6" fill="#fff" stroke="#0fa393" stroke-width="4"/><path d="M-12 82 L-6 88 L4 76 M-12 102 L-6 108 L4 96" stroke="#0fa393" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text y="176" font-size="22" font-weight="800" fill="#14325c">② 자동 검증</text><text y="204" font-size="16" fill="#3b4a63">오류 8종을 미리 검사</text></g>
+    <g transform="translate(600 0)"><circle cx="0" cy="92" r="52" fill="#e5e0fb"/><rect x="-26" y="68" width="52" height="16" rx="4" fill="#6d4de0"/><rect x="-26" y="88" width="52" height="16" rx="4" fill="#8b73ec"/><rect x="-26" y="108" width="52" height="12" rx="4" fill="#a898f0"/><circle cx="16" cy="76" r="3" fill="#fff"/><circle cx="16" cy="96" r="3" fill="#fff"/>
+      <text y="176" font-size="22" font-weight="800" fill="#14325c">③ 가상망 실행</text><text y="204" font-size="16" fill="#3b4a63">컨테이너 14대 가동</text></g>
+    <g transform="translate(840 0)"><circle cx="0" cy="92" r="52" fill="#ffe6c7"/><path d="M6 62 L-16 98 H-2 L-8 124 L18 84 H3 Z" fill="#f59e0b" stroke="#c2410c" stroke-width="3" stroke-linejoin="round"/>
+      <text y="176" font-size="22" font-weight="800" fill="#14325c">④ 장애 주입</text><text y="204" font-size="16" fill="#3b4a63">끊고, 관찰하고, 복구</text></g>
+    <g transform="translate(1080 0)"><circle cx="0" cy="92" r="52" fill="#fde2e2"/><rect x="-26" y="100" width="12" height="18" rx="2" fill="#e5484d"/><rect x="-6" y="82" width="12" height="36" rx="2" fill="#e5484d"/><rect x="14" y="68" width="12" height="50" rx="2" fill="#e5484d"/>
+      <text y="176" font-size="22" font-weight="800" fill="#14325c">⑤ 결과 포털</text><text y="204" font-size="16" fill="#3b4a63">원인·복구를 한눈에</text></g>
+  </g>
+</svg>

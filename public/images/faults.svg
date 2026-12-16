@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" role="img" aria-label="일부러 일으킨 장애 5가지: 링크 다운, OSPF 타이머 불일치, IPsec 키 불일치, ACL 순서 오류, NAT 예외 누락">
+  <rect width="1200" height="330" rx="24" fill="#fff7ed"/>
+  <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif" text-anchor="middle">
+    <g transform="translate(120 0)"><rect x="-100" y="24" width="200" height="282" rx="20" fill="#fff" stroke="#fed7aa" stroke-width="3"/>
+      <text y="58" font-size="20" font-weight="800" fill="#c2410c">F1</text>
+      <circle cx="-44" cy="110" r="14" fill="#2b7de9"/><circle cx="44" cy="110" r="14" fill="#2b7de9"/><path d="M-30 110 H-8 M8 110 H30" stroke="#14325c" stroke-width="5" stroke-linecap="round"/><path d="M-6 98 L6 122 M6 98 L-6 122" stroke="#e5484d" stroke-width="6" stroke-linecap="round"/>
+      <text y="170" font-size="22" font-weight="800" fill="#14325c">링크 다운</text><text y="200" font-size="16" fill="#3b4a63">본사 인터넷 회선이</text><text y="222" font-size="16" fill="#3b4a63">끊어지면?</text><text y="262" font-size="15" font-weight="700" fill="#0b7d71">원인: 케이블·포트 장애</text></g>
+    <g transform="translate(360 0)"><rect x="-100" y="24" width="200" height="282" rx="20" fill="#fff" stroke="#fed7aa" stroke-width="3"/>
+      <text y="58" font-size="20" font-weight="800" fill="#c2410c">F2</text>
+      <circle cx="-38" cy="110" r="26" fill="none" stroke="#14325c" stroke-width="5"/><path d="M-38 110 V94 M-38 110 L-26 116" stroke="#14325c" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="110" r="26" fill="none" stroke="#e5484d" stroke-width="5"/><path d="M38 110 V94 M38 110 L50 104" stroke="#e5484d" stroke-width="4" stroke-linecap="round"/><text y="116" font-size="22" font-weight="800" fill="#e5484d">≠</text>
+      <text y="170" font-size="22" font-weight="800" fill="#14325c">OSPF 타이머</text><text y="200" font-size="16" fill="#3b4a63">양쪽 확인 주기가</text><text y="222" font-size="16" fill="#3b4a63">다르면?</text><text y="262" font-size="15" font-weight="700" fill="#0b7d71">원인: 설정 값 불일치</text></g>
+    <g transform="translate(600 0)"><rect x="-100" y="24" width="200" height="282" rx="20" fill="#fff" stroke="#fed7aa" stroke-width="3"/>
+      <text y="58" font-size="20" font-weight="800" fill="#c2410c">F3</text>
+      <circle cx="-40" cy="110" r="12" fill="none" stroke="#2b7de9" stroke-width="6"/><path d="M-28 110 H-4 M-12 110 V122 M-4 110 V120" stroke="#2b7de9" stroke-width="6" stroke-linecap="round"/><circle cx="40" cy="110" r="12" fill="none" stroke="#f59e0b" stroke-width="6"/><path d="M28 110 H4 M12 110 V122 M4 110 V120" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+      <text y="170" font-size="22" font-weight="800" fill="#14325c">IPsec 키 불일치</text><text y="200" font-size="16" fill="#3b4a63">서로 다른 비밀키를</text><text y="222" font-size="16" fill="#3b4a63">쓰면?</text><text y="262" font-size="15" font-weight="700" fill="#0b7d71">원인: 사전 공유키 오타</text></g>
+    <g transform="translate(840 0)"><rect x="-100" y="24" width="200" height="282" rx="20" fill="#fff" stroke="#fed7aa" stroke-width="3"/>
+      <text y="58" font-size="20" font-weight="800" fill="#c2410c">F4</text>
+      <rect x="-48" y="86" width="96" height="20" rx="6" fill="#fde2e2"/><text x="-40" y="101" text-anchor="start" font-size="13" font-weight="700" fill="#e5484d">1 모두 차단</text><rect x="-48" y="112" width="96" height="20" rx="6" fill="#d9f5ef"/><text x="-40" y="127" text-anchor="start" font-size="13" font-weight="700" fill="#0b7d71">2 웹 허용</text><path d="M60 90 V128 M54 98 L60 90 L66 98" stroke="#14325c" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <text y="170" font-size="22" font-weight="800" fill="#14325c">ACL 순서 오류</text><text y="200" font-size="16" fill="#3b4a63">규칙 순서가 뒤바뀌면</text><text y="222" font-size="16" fill="#3b4a63">허용이 무시됨</text><text y="262" font-size="15" font-weight="700" fill="#0b7d71">원인: 위에서 먼저 적용</text></g>
+    <g transform="translate(1080 0)"><rect x="-100" y="24" width="200" height="282" rx="20" fill="#fff" stroke="#fed7aa" stroke-width="3"/>
+      <text y="58" font-size="20" font-weight="800" fill="#c2410c">F5</text>
+      <rect x="-48" y="92" width="44" height="30" rx="6" fill="#f59e0b"/><text x="-26" y="112" font-size="13" font-weight="700" fill="#fff">사설</text><path d="M-2 107 H26" stroke="#14325c" stroke-width="4" stroke-linecap="round"/><rect x="26" y="92" width="34" height="30" rx="6" fill="#2b7de9"/><text x="43" y="112" font-size="13" font-weight="700" fill="#fff">공인</text><path d="M12 96 L24 118 M24 96 L12 118" stroke="#e5484d" stroke-width="5" stroke-linecap="round"/>
+      <text y="170" font-size="22" font-weight="800" fill="#14325c">NAT 예외 누락</text><text y="200" font-size="16" fill="#3b4a63">터널 트래픽까지 주소가</text><text y="222" font-size="16" fill="#3b4a63">변환되면?</text><text y="262" font-size="15" font-weight="700" fill="#0b7d71">원인: 예외 규칙 빠짐</text></g>
+  </g>
+</svg>

@@ -22,7 +22,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a className="skip" href="#main">본문으로 건너뛰기</a>
         <header className="site">
           <div className="site-inner">
-            <Link className="brand" href="/">3개 거점 가상망 랩<small>containerlab · FRR · strongSwan · nftables</small></Link>
+            <Link className="brand" href="/"><img src="/images/logo.svg" alt="" aria-hidden="true" width={44} height={44} /><span>3개 거점 가상망 랩<small>containerlab · FRR · strongSwan · nftables</small></span></Link>
             <nav aria-label="주 메뉴">
               <ul>{NAV.map(([href, label]) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul>
             </nav>
