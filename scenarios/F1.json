@@ -47,7 +47,7 @@
     }
   ],
   "staticFault": null,
-  "rootCause": "hq-r의 WAN 인터페이스(eth1)가 다운되어 ISP로 가는 경로와 IKE/ESP 통신이 끊겼고, 두 터널 위의 OSPF 인접이 dead 타이머 만료로 해제되었다. 지사 간 및 본사-지사 트래픽이 모두 중단된다.",
+  "rootCause": "hq-r의 WAN 인터페이스(eth1)가 다운되어 ISP로 가는 경로가 끊겼고, 두 터널을 지나는 트래픽이 중단된다. 두 터널 위의 OSPF 인접은 dead 타이머 만료로 해제된다. IPsec SA 자체는 DPD(dpd_delay 10초)가 유실을 감지할 때까지 ESTABLISHED로 남아 있을 수 있으므로, SA 즉시 소실을 보장하는 증상이 아니다. 지사 간 및 본사-지사 트래픽이 모두 중단된다.",
   "fix": "eth1을 다시 올리고 기본 경로를 복원한 뒤 IKE SA를 재협상한다. OSPF 인접은 hello 교환 후 Full로 복귀한다.",
   "prevention": "이중 WAN 회선 또는 백업 터널을 두고, 인터페이스 상태 알림(SNMP trap/syslog)과 BFD로 장애를 dead 타이머보다 빨리 감지한다."
 }

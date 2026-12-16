@@ -13,16 +13,13 @@ fail() {
   exit 3
 }
 
-# 1. Docker CLI / 데몬 (먼저 권한 없이, 안 되면 sudo -n 으로 시도)
+# 1. Docker CLI / 데몬 (sudo 없이 `docker info` 가 되어야 한다: make/시나리오 도구도 sudo 없이 docker 를 호출)
 command -v docker >/dev/null 2>&1 || fail "검증 불가: docker 명령이 없습니다. Docker(또는 docker-in-docker 기능)를 설치하세요."
-if ! docker info >/dev/null 2>&1; then
-  if [ -z "$SUDO" ] || ! $SUDO docker info >/dev/null 2>&1; then
-    fail "검증 불가: Docker 데몬에 연결할 수 없습니다. 데몬 실행/권한을 확인하세요(비밀번호 없는 sudo 가 필요할 수 있고, 이 스크립트는 암호를 묻지 않습니다)."
-  fi
-fi
+docker info >/dev/null 2>&1 \
+  || fail "검증 불가: sudo 없이 Docker 데몬에 연결할 수 없습니다. 데몬을 실행하고, 현재 사용자를 docker 그룹에 추가하거나(sudo usermod -aG docker \$USER 후 재로그인) root 로 실행하세요."
 
 # 2. containerlab
-command -v containerlab >/dev/null 2>&1 || fail "검증 불가: containerlab 이 설치되어 있지 않습니다. 'curl -sL https://containerlab.dev/setup | sudo -E bash -s \"all\"' 로 설치하세요."
+command -v containerlab >/dev/null 2>&1 || fail "검증 불가: containerlab 이 설치되어 있지 않습니다. 'curl -sL https://containerlab.dev/setup | sudo -E bash -s \"install-containerlab\"' 로 설치하세요."
 
 # 3. 커널 기능: GRE (ip_gre 모듈)
 cleanup

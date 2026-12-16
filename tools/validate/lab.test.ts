@@ -132,6 +132,29 @@ describe('runtime-safety pins', () => {
   });
 });
 
+describe('final-review fixes', () => {
+  it('hq-r initiate calls both carry --timeout', () => {
+    const calls = read('devices/hq-r/setup.sh').split('\n').filter((l) => l.includes('swanctl --initiate'));
+    expect(calls).toHaveLength(2);
+    for (const l of calls) expect(l).toMatch(/--timeout \d+/);
+  });
+  it('FRR starts before the IPsec block in every router that runs IPsec', () => {
+    for (const r of ['hq-r', 'br1-r', 'br2-r']) {
+      const s = read(`devices/${r}/setup.sh`);
+      const frr = s.indexOf('/usr/lib/frr/frrinit.sh restart');
+      const load = s.indexOf('swanctl --load-all');
+      expect(frr, r).toBeGreaterThan(-1);
+      expect(load, r).toBeGreaterThan(frr);
+      expect(s, r).toContain('IPSEC SETUP FAILED');
+      expect(s, r).toMatch(/\[ -n "\$CH" \]/);
+    }
+  });
+  it('dpd_delay is set on every IPsec connection', () => {
+    expect(read('devices/hq-r/swanctl.conf').match(/^\s*dpd_delay = 10s$/gm)).toHaveLength(2);
+    for (const r of ['br1-r', 'br2-r']) expect(read(`devices/${r}/swanctl.conf`)).toMatch(/^\s*dpd_delay = 10s$/m);
+  });
+});
+
 describe('Task 2 review follow-ups against the real lab', () => {
   it('ospfTimers: a single bad gre interface among four is flagged on the right side', () => {
     // hq-r gre-br2 hello 10 -> 5: tunnel hq-br2 mismatches; the other three interfaces are the 10/40 majority.
