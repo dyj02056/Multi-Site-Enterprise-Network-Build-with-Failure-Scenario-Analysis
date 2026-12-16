@@ -1,4 +1,6 @@
 import { test as base, expect, type Page } from '@playwright/test';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 const NODES = ['hq-r', 'br1-r', 'br2-r', 'isp-r', 'hq-sw', 'br1-sw', 'br2-sw', 'hq-h10', 'hq-h20', 'hq-srv30', 'br1-h10', 'br1-h20', 'br2-h10', 'br2-h20'];
 const IDS = ['F1', 'F2', 'F3', 'F4', 'F5'];
@@ -64,10 +66,17 @@ test('device hq-h10 shows hosts/setup.sh', async ({ page }) => {
   await expect(page.getByText('hosts/setup.sh').first()).toBeVisible();
 });
 
-test('scenario F1: not-run state and analysis headings', async ({ page }) => {
+test('scenario F1: evidence state and analysis headings', async ({ page }) => {
   await page.goto('/scenarios/F1');
-  await expect(page.getByText('미실행').first()).toBeVisible();
-  await expect(page.getByText('make scenarios').first()).toBeVisible();
+  // Evidence-aware: with evidence/F1.json the real run is shown, without it the 미실행 hint is shown.
+  const hasEvidence = existsSync(join(process.cwd(), 'evidence', 'F1.json'));
+  if (hasEvidence) {
+    await expect(page.getByText('1. 정상 기준선 (baseline)').first()).toBeVisible();
+    await expect(page.getByText('미실행')).toHaveCount(0);
+  } else {
+    await expect(page.getByText('미실행').first()).toBeVisible();
+    await expect(page.getByText('make scenarios').first()).toBeVisible();
+  }
   for (const h of ['근본 원인', '복구', '재발 방지']) await expect(page.getByRole('heading', { level: 2, name: h })).toBeVisible();
 });
 
