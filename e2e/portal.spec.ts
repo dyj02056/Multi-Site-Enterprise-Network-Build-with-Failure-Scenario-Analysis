@@ -35,7 +35,7 @@ test('home: title, 5 scenario links with status', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toContainText('3개 거점 가상망');
   const cards = page.getByTestId('scenario-card');
   await expect(cards).toHaveCount(5);
-  for (const id of IDS) await expect(page.locator(`a[href="/scenarios/${id}"]`)).toHaveCount(1);
+  for (const id of IDS) await expect(cards.locator(`a[href="/scenarios/${id}"]`)).toHaveCount(1);
   for (const c of await cards.all()) await expect(c).toContainText(/실행됨|미실행/);
 });
 
@@ -113,7 +113,7 @@ test('nav links present', async ({ page }) => {
 
 test.describe('mobile 375x812', () => {
   test.use({ viewport: { width: 375, height: 812 } });
-  for (const p of ['/', '/topology', '/ip-plan', '/devices', '/devices/hq-r', '/scenarios', '/scenarios/F1', '/monitor']) {
+  for (const p of ['/', '/topology', '/ip-plan', '/devices', '/devices/hq-r', '/scenarios', '/scenarios/F1', '/scenarios/F3', '/monitor']) {
     test(`no horizontal page overflow ${p}`, async ({ page }) => {
       await page.goto(p);
       const o = await page.evaluate(() => ({ sw: document.scrollingElement!.scrollWidth, iw: window.innerWidth }));
@@ -164,7 +164,7 @@ test.describe('monitor dashboard', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('관제 대시보드');
     await expect(page.getByRole('heading', { level: 2, name: '회선 상태' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 2, name: /트래픽 상위/ })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 2, name: '알림' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: '알림', exact: true })).toBeVisible();
     await expect(page.getByTestId('link-card')).toHaveCount(5);
   });
 
@@ -212,5 +212,53 @@ test.describe('monitor dashboard', () => {
   test('simulated fixtures are labelled as such on the page', async ({ page }) => {
     await page.goto('/monitor');
     await expect(page.getByText('test-fixture (simulated lab, NOT real evidence)')).toBeVisible();
+  });
+});
+
+// ---- visuals and cross links (E2E reads simulated monitor fixtures: M1, M2 present, M3 absent)
+test.describe('visual summaries and links', () => {
+  test('home: result matrix has 5 fault + 3 monitor rows, monitor summary and links', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByTestId('matrix-row')).toHaveCount(8);
+    await expect(page.getByRole('region', { name: '시나리오별 실행 결과 표' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: '관제 요약' })).toBeVisible();
+    await expect(page.locator('a[href="/monitor"]').first()).toBeVisible();
+    await expect(page.locator('a[href="/monitor#M1"]')).toHaveCount(1);
+  });
+
+  test('fault pages F1 and F3 link to their monitor scenario, F2 does not', async ({ page }) => {
+    await page.goto('/scenarios/F1');
+    await expect(page.getByTestId('monitor-link')).toContainText('M1');
+    await expect(page.getByTestId('monitor-link')).toContainText('해제됨'); // simulated M1 fixture
+    await page.goto('/scenarios/F3');
+    await expect(page.getByTestId('monitor-link')).toContainText('미실행'); // M3 fixture absent
+    await page.goto('/scenarios/F2');
+    await expect(page.getByTestId('monitor-link')).toHaveCount(0);
+  });
+
+  test('monitor link opens the matching scenario via hash', async ({ page }) => {
+    await page.goto('/scenarios/F1');
+    await page.getByTestId('monitor-link').getByRole('link').click();
+    await expect(page).toHaveURL(/\/monitor#M1$/);
+    await expect(page.getByRole('button', { name: /^M1 / })).toHaveAttribute('aria-pressed', 'true');
+    await page.goto('/monitor#M2');
+    await expect(page.getByRole('button', { name: /^M2 / })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('monitor: utilisation chart and alert timeline are drawn from the snapshots', async ({ page }) => {
+    await page.goto('/monitor#M2');
+    const chart = page.getByTestId('util-chart');
+    await expect(chart.locator('svg[role="img"]')).toHaveAttribute('aria-label', /최대 100%/);
+    await expect(chart.locator('path')).toHaveCount(5);
+    const tl = page.getByRole('region', { name: '알림 단계별 표' });
+    await expect(tl).toContainText('이용률 90% 이상');
+    await expect(tl.locator('.tl.firing').first()).toBeVisible();
+    await expect(tl.locator('.tl.cleared').first()).toBeVisible();
+  });
+
+  test('monitor M3 (no evidence) draws no chart', async ({ page }) => {
+    await page.goto('/monitor#M3');
+    await expect(page.getByTestId('not-run')).toBeVisible();
+    await expect(page.getByTestId('util-chart')).toHaveCount(0);
   });
 });

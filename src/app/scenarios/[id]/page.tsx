@@ -5,6 +5,9 @@ import { loadEvidence } from '@/lib/content';
 import { CAVEAT, staticLine } from '@/lib/copy';
 import { RunBadge } from '@/components/StatusBadge';
 import { EvidenceView, NotRun } from '@/components/EvidenceView';
+import { MonitorLink } from '@/components/MonitorLink';
+import { loadMonitorEvidence, loadMonitorScenarios } from '@/lib/monitor-fs';
+import { MONITOR_FOR_FAULT, monitorSummary } from '@/lib/summary';
 
 export const dynamicParams = false;
 export const generateStaticParams = () => loadScenarios().map((s) => ({ id: s.id }));
@@ -20,12 +23,15 @@ export default async function ScenarioPage({ params }: P) {
   const s = getScenario(id);
   if (!s) notFound();
   const ev = loadEvidence(s.id);
+  const mid = MONITOR_FOR_FAULT[s.id];
+  const mscen = mid ? loadMonitorScenarios().find((m) => m.id === mid) : undefined;
   return (
     <>
       <p><Link href="/scenarios">← 장애 시나리오</Link></p>
       <h1>{s.title}</h1>
       <p><RunBadge ran={ev !== null} /> <span data-testid="static-line">{staticLine(s.staticFault?.expectCheck ?? null)}</span></p>
       <p className="lede">{s.summary}</p>
+      {mid && mscen && <MonitorLink monitorId={mid} title={mscen.title} sum={monitorSummary(loadMonitorEvidence(mid, process.env.MONITOR_EVIDENCE_DIR))} />}
       <p className="notice warn" data-testid="caveat">주의: {CAVEAT}.</p>
 
       <h2>진단 명령</h2>
