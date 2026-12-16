@@ -5,7 +5,7 @@ import { defineConfig } from '@playwright/test';
 //   bash:       PW_CHANNEL=msedge npx playwright test
 // CI/Codespaces: leave PW_CHANNEL unset and `npx playwright install chromium`.
 // If port 3000 is busy, set E2E_PORT (e.g. E2E_PORT=3100).
-const port = Number(process.env.E2E_PORT ?? 3000);
+const port = Number(process.env.E2E_PORT) || 3000;
 const baseURL = `http://localhost:${port}`;
 
 export default defineConfig({

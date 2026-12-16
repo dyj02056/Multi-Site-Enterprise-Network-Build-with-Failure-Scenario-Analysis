@@ -1,24 +1,35 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
 
 const NODES = ['hq-r', 'br1-r', 'br2-r', 'isp-r', 'hq-sw', 'br1-sw', 'br2-sw', 'hq-h10', 'hq-h20', 'hq-srv30', 'br1-h10', 'br1-h20', 'br2-h10', 'br2-h20'];
 const IDS = ['F1', 'F2', 'F3', 'F4', 'F5'];
 const PAGES = ['/', '/topology', '/ip-plan', '/devices', '/devices/hq-r', '/devices/hq-h10', '/scenarios', ...IDS.map((i) => `/scenarios/${i}`)];
 
-// Collect console errors and uncaught page errors for the test's page.
-test.beforeEach(async ({ page }) => {
-  const errs: string[] = [];
-  page.on('console', (m) => { if (m.type() === 'error') errs.push(`console: ${m.text()}`); });
-  page.on('pageerror', (e) => errs.push(`pageerror: ${e.message}`));
-  (page as Page & { __errs: string[] }).__errs = errs;
+// Typed fixture: collects console errors and uncaught page errors per test and asserts none at the end.
+// For 404 navigations Chromium may log "Failed to load resource ... 404" for the document itself;
+// only that message (matching the navigated URL) is filtered, never pageerror or other console errors.
+const test = base.extend<{ errs: string[] }>({
+  errs: [async ({ page }, use) => {
+    const errs: string[] = [];
+    page.on('console', (m) => {
+      if (m.type() !== 'error') return;
+      if (/Failed to load resource.*404/.test(m.text()) && expectedNotFound.has(new URL(m.location().url).pathname)) return;
+      errs.push(`console: ${m.text()} @ ${m.location().url}`);
+    });
+    page.on('pageerror', (e) => errs.push(`pageerror: ${e.message}`));
+    await use(errs);
+    expect(errs).toEqual([]);
+  }, { auto: true }],
 });
-test.afterEach(async ({ page }, info) => {
-  // 404 pages legitimately log a failed-resource console error; skip those.
-  if (info.title.includes('404')) return;
-  expect((page as Page & { __errs: string[] }).__errs).toEqual([]);
-});
+const expectedNotFound = new Set<string>();
+const goto404 = async (page: Page, path: string) => {
+  expectedNotFound.add(new URL(path, 'http://localhost').pathname);
+  const res = await page.goto(path);
+  return res;
+};
 
 test('home: title, 5 scenario links with status', async ({ page }) => {
   await page.goto('/');
+  await expect(page).toHaveTitle(/3개 거점 가상망 랩/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('3개 거점 가상망');
   const cards = page.getByTestId('scenario-card');
   await expect(cards).toHaveCount(5);
@@ -61,13 +72,13 @@ test('scenario F1: not-run state and analysis headings', async ({ page }) => {
 });
 
 test('404: unknown scenario (Korean)', async ({ page }) => {
-  const res = await page.goto('/scenarios/F9');
+  const res = await goto404(page, '/scenarios/F9');
   expect(res?.status()).toBe(404);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('페이지를 찾을 수 없습니다');
 });
 
 test('404: unknown device (Korean)', async ({ page }) => {
-  const res = await page.goto('/devices/nope');
+  const res = await goto404(page, '/devices/nope');
   expect(res?.status()).toBe(404);
   await expect(page.getByText('페이지를 찾을 수 없습니다')).toBeVisible();
 });
@@ -97,16 +108,17 @@ test.describe('mobile 375x812', () => {
     test(`no horizontal page overflow ${p}`, async ({ page }) => {
       await page.goto(p);
       const o = await page.evaluate(() => ({ sw: document.scrollingElement!.scrollWidth, iw: window.innerWidth }));
+      // /topology passes because the SVG scrolls inside its own overflow region, not the page.
       expect(o.sw).toBeLessThanOrEqual(o.iw + 1);
     });
   }
 });
 
-test('a11y smoke: h1, lang, accessible names, no console errors on all pages', async ({ page }) => {
-  for (const p of PAGES) {
+for (const p of PAGES) {
+  test(`a11y smoke ${p}: one h1, lang=ko, named svg/img`, async ({ page }) => {
     await page.goto(p);
-    await expect(page.locator('h1'), p).toHaveCount(1);
-    expect(await page.locator('html').getAttribute('lang'), p).toBe('ko');
+    await expect(page.locator('h1')).toHaveCount(1);
+    expect(await page.locator('html').getAttribute('lang')).toBe('ko');
     const bad = await page.evaluate(() => {
       const out: string[] = [];
       document.querySelectorAll('img').forEach((el) => {
@@ -121,6 +133,6 @@ test('a11y smoke: h1, lang, accessible names, no console errors on all pages', a
       });
       return out;
     });
-    expect(bad, `${p} unnamed images/svg`).toEqual([]);
-  }
-});
+    expect(bad).toEqual([]);
+  });
+}
