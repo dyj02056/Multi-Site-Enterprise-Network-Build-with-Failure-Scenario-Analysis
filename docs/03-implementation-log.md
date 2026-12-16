@@ -11,3 +11,4 @@
 - Task 6 완료: 포털 페이지 (ef24c09), 리뷰 통과. 이연 Minor: scenarioId==id 가드 등(최종 리뷰에서 분류).
 - Task 7 완료: E2E 29개 통과(Edge) (e253076..683a077). 파비콘 404 결함 수정 포함. 기본 chromium 경로는 로컬 미검증.
 - Task 8 완료: Makefile/preflight/devcontainer/README/runbook/vercel.json (526e796) + 수정 1회(61ccbe3). 런타임 미검증.
+- Task 9: 실제 구동·증거 수집은 이 환경에서 불가(gh codespace 권한 없음, 로컬 Docker는 사용자가 원치 않음). 증거 미생성, 검증 불가로 기록. push/배포는 하지 않음.
