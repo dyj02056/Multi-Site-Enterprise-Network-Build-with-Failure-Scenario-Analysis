@@ -10,14 +10,14 @@ const cache = new Map<string, Scenario[]>();
  * The parsed list is cached per dir. Filename must match the scenario id; ids must be unique.
  */
 export function loadScenarios(dir?: string): Scenario[] {
-  const d = dir ?? path.join(process.cwd(), 'scenarios');
+  const d = dir ?? path.join(/*turbopackIgnore: true*/ process.cwd(), 'scenarios');
   const hit = cache.get(d);
   if (hit) return hit;
   const list = fs
     .readdirSync(d)
     .filter((f) => /^F\d+\.json$/.test(f))
     .map((f) => {
-      const s = parseScenario(JSON.parse(fs.readFileSync(path.join(d, f), 'utf8')));
+      const s = parseScenario(JSON.parse(fs.readFileSync(path.join(/*turbopackIgnore: true*/ d, f), 'utf8')));
       if (f !== `${s.id}.json`) throw new Error(`scenario file ${f} contains id ${s.id}`);
       return s;
     })
