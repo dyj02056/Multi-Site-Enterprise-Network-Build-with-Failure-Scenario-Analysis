@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" role="img" aria-label="관제 구성도: 라우터의 SNMP 카운터와 NetFlow가 수집기로 모이고, 임계치 JSON으로 알림을 판정해 증거 파일로 저장하며, 포털의 관제 화면이 이를 재생한다">
+  <rect width="1200" height="380" rx="24" fill="#eef6ff"/>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#14325c"/></marker></defs>
+  <g font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif" text-anchor="middle" fill="#0f2240">
+    <text x="600" y="38" font-size="24" font-weight="800">관제 구성도 (N-2)</text>
+    <g stroke="#1558c0" stroke-width="3" fill="#fff">
+      <rect x="30" y="80" width="230" height="110" rx="16"/>
+      <rect x="30" y="220" width="230" height="110" rx="16" stroke="#0b8f83"/>
+      <rect x="330" y="80" width="230" height="110" rx="16"/>
+      <rect x="330" y="220" width="230" height="110" rx="16" stroke="#0b8f83"/>
+      <rect x="630" y="140" width="230" height="130" rx="16" stroke="#b3261e"/>
+      <rect x="930" y="80" width="240" height="110" rx="16" stroke="#1558c0"/>
+      <rect x="930" y="220" width="240" height="110" rx="16" stroke="#1558c0"/>
+    </g>
+    <g font-size="19" font-weight="800">
+      <text x="145" y="115">라우터 4대</text><text x="145" y="255" fill="#0b8f83">LAN VLAN 트래픽</text>
+      <text x="445" y="115">SNMP 폴링</text><text x="445" y="255" fill="#0b8f83">NetFlow 수집</text>
+      <text x="745" y="175" fill="#b3261e">임계치 평가</text>
+      <text x="1050" y="115">증거 파일</text><text x="1050" y="255">포털 /monitor</text>
+    </g>
+    <g font-size="15" fill="#3a4f6f">
+      <text x="145" y="143">snmpd (읽기 전용, 루프백)</text><text x="145" y="167">회선 상태 · 바이트 · 오류</text>
+      <text x="145" y="283">softflowd (NetFlow v9)</text><text x="145" y="307">본사·지사 호스트 트래픽</text>
+      <text x="445" y="143">카운터 2번 읽어 이용률 계산</text><text x="445" y="167">IPsec SA 개수도 확인</text>
+      <text x="445" y="283">mon 노드 nfcapd</text><text x="445" y="307">nfdump로 송신자 상위 N</text>
+      <text x="745" y="203">thresholds.json 한 곳</text><text x="745" y="227">70% 경고 · 90% 위험</text><text x="745" y="251">회선 다운 · SA 없음</text>
+      <text x="1050" y="143">monitor-evidence/M1~M3.json</text><text x="1050" y="167">단계별 스냅샷 5개</text>
+      <text x="1050" y="283">회선 상태 · 상위 N · 알림</text><text x="1050" y="307">단계 슬라이더로 재생</text>
+    </g>
+    <g stroke="#14325c" stroke-width="3" fill="none" marker-end="url(#a)">
+      <path d="M260 135 H325"/><path d="M260 275 H325"/><path d="M560 135 H600 V190 H625"/><path d="M560 275 H600 V225 H625"/>
+      <path d="M860 205 H900 V135 H925"/><path d="M1050 190 V215"/>
+    </g>
+  </g>
+</svg>

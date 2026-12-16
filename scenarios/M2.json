@@ -1,0 +1,66 @@
+{
+  "id": "M2",
+  "title": "M2 트래픽 폭주",
+  "summary": "WAN 링크를 tc tbf로 10Mbps로 제한한 상태에서 지사1 PC(br1-h10)가 본사 서버(hq-srv30)로 TCP 데이터를 계속 보낸다. 지사1 WAN 이용률이 90%를 넘고(util-crit), NetFlow 상위 송신자 1위가 br1-h10(10.2.10.10)이어야 한다.",
+  "setup": [
+    {
+      "node": "hq-r",
+      "cmd": "tc qdisc replace dev eth1 root tbf rate 10mbit burst 32kbit latency 400ms"
+    },
+    {
+      "node": "br1-r",
+      "cmd": "tc qdisc replace dev eth1 root tbf rate 10mbit burst 32kbit latency 400ms"
+    },
+    {
+      "node": "br2-r",
+      "cmd": "tc qdisc replace dev eth1 root tbf rate 10mbit burst 32kbit latency 400ms"
+    },
+    {
+      "node": "hq-srv30",
+      "cmd": "nohup sh -c 'echo $$ > /tmp/srv.pid; while true; do nc -l -p 5001 > /dev/null; done' > /dev/null 2>&1 &"
+    }
+  ],
+  "inject": [
+    {
+      "node": "br1-h10",
+      "cmd": "nohup sh -c 'echo $$ > /tmp/flood.pid; while true; do dd if=/dev/zero bs=64k count=1000 2>/dev/null | nc 10.1.30.10 5001 || sleep 1; done' > /dev/null 2>&1 &"
+    }
+  ],
+  "recover": [
+    {
+      "node": "br1-h10",
+      "cmd": "kill $(cat /tmp/flood.pid) 2>/dev/null; pkill nc; rm -f /tmp/flood.pid; true"
+    }
+  ],
+  "teardown": [
+    {
+      "node": "hq-r",
+      "cmd": "tc qdisc del dev eth1 root 2>/dev/null || true"
+    },
+    {
+      "node": "br1-r",
+      "cmd": "tc qdisc del dev eth1 root 2>/dev/null || true"
+    },
+    {
+      "node": "br2-r",
+      "cmd": "tc qdisc del dev eth1 root 2>/dev/null || true"
+    },
+    {
+      "node": "hq-srv30",
+      "cmd": "kill $(cat /tmp/srv.pid) 2>/dev/null; pkill nc; rm -f /tmp/srv.pid; true"
+    }
+  ],
+  "settleSec": 5,
+  "expect": {
+    "firing": [
+      {
+        "rule": "util-crit",
+        "link": "br1-wan"
+      }
+    ],
+    "topTalker": "10.2.10.10"
+  },
+  "rootCause": "한 호스트가 10Mbps 회선을 혼자 채워 이용률이 임계치(90%)를 넘는다. 이용률은 SNMP 인터페이스 카운터 두 번 읽은 차이로, 원인 호스트는 NetFlow 상위 N으로 찾는다.",
+  "fix": "원인 호스트의 전송을 중단하고, 필요하면 QoS 또는 호스트별 속도 제한을 적용한다.",
+  "prevention": "이용률 70% 경고와 90% 위험 두 단계 알림을 두고, 알림이 뜨면 NetFlow 상위 N으로 원인 호스트를 바로 확인하는 절차를 문서화한다."
+}

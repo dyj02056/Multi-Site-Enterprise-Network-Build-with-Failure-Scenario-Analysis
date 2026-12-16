@@ -92,6 +92,12 @@ topology:
       env: { HOST_IP: 10.3.20.10/24, HOST_GW: 10.3.20.1 }
       binds: [devices/hosts/setup.sh:/lab/setup.sh:ro]
       exec: ["sh /lab/setup.sh"]
+    # ---- monitoring (N-2): NetFlow collector, fixed mgmt IP so routers can export to it ----
+    mon:
+      image: watchtek-node:latest
+      mgmt-ipv4: 172.20.20.100
+      binds: [monitor/mon-setup.sh:/lab/setup.sh:ro]
+      exec: ["sh /lab/setup.sh"]
 
   links:
     # WAN: router eth1 <-> isp-r eth1..3

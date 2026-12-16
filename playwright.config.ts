@@ -15,6 +15,8 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
+    // Monitor pages read SIMULATED fixtures (M1, M2; M3 absent) so the populated and "미실행" states are both testable.
+    env: { MONITOR_EVIDENCE_DIR: 'e2e/fixtures/monitor-evidence' },
   },
   use: { baseURL, channel: process.env.PW_CHANNEL || undefined },
 });

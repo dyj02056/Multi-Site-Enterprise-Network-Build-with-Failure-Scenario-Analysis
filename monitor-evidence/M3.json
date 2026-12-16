@@ -1,0 +1,307 @@
+{
+  "scenarioId": "M3",
+  "ranAt": "2026-12-16T08:40:51.815Z",
+  "env": "codespaces:ba9e0b0",
+  "capacityBps": 10000000,
+  "steps": [
+    {
+      "phase": "baseline",
+      "label": "정상",
+      "at": "2026-12-16T08:41:08.248Z",
+      "links": [
+        {
+          "id": "hq-wan",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": null
+        },
+        {
+          "id": "br1-wan",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": null
+        },
+        {
+          "id": "br2-wan",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": null
+        },
+        {
+          "id": "tun-br1",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": true
+        },
+        {
+          "id": "tun-br2",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": true
+        }
+      ],
+      "topTalkers": [],
+      "alerts": [],
+      "errors": []
+    },
+    {
+      "phase": "fault",
+      "label": "장애 발생 (알림 대기)",
+      "at": "2026-12-16T08:41:27.904Z",
+      "links": [
+        {
+          "id": "hq-wan",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": null
+        },
+        {
+          "id": "br1-wan",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": null
+        },
+        {
+          "id": "br2-wan",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": null
+        },
+        {
+          "id": "tun-br1",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": true
+        },
+        {
+          "id": "tun-br2",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": false
+        }
+      ],
+      "topTalkers": [
+        {
+          "ip": "10.3.10.1",
+          "bytes": 448
+        },
+        {
+          "ip": "10.3.20.1",
+          "bytes": 448
+        }
+      ],
+      "alerts": [
+        {
+          "rule": "ipsec-sa-missing",
+          "link": "tun-br2",
+          "severity": "critical",
+          "state": "pending",
+          "n": 1
+        }
+      ],
+      "errors": []
+    },
+    {
+      "phase": "alert",
+      "label": "알림 발생",
+      "at": "2026-12-16T08:41:42.362Z",
+      "links": [
+        {
+          "id": "hq-wan",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": null
+        },
+        {
+          "id": "br1-wan",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": null
+        },
+        {
+          "id": "br2-wan",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": null
+        },
+        {
+          "id": "tun-br1",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": true
+        },
+        {
+          "id": "tun-br2",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": false
+        }
+      ],
+      "topTalkers": [
+        {
+          "ip": "10.2.10.10",
+          "bytes": 345904
+        },
+        {
+          "ip": "10.1.30.10",
+          "bytes": 8008
+        },
+        {
+          "ip": "10.2.10.1",
+          "bytes": 448
+        },
+        {
+          "ip": "10.1.20.1",
+          "bytes": 448
+        },
+        {
+          "ip": "10.2.20.1",
+          "bytes": 448
+        }
+      ],
+      "alerts": [
+        {
+          "rule": "ipsec-sa-missing",
+          "link": "tun-br2",
+          "severity": "critical",
+          "state": "firing",
+          "n": 2
+        }
+      ],
+      "errors": []
+    },
+    {
+      "phase": "recovered",
+      "label": "복구 직후",
+      "at": "2026-12-16T08:42:06.947Z",
+      "links": [
+        {
+          "id": "hq-wan",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": null
+        },
+        {
+          "id": "br1-wan",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": null
+        },
+        {
+          "id": "br2-wan",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": null
+        },
+        {
+          "id": "tun-br1",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": true
+        },
+        {
+          "id": "tun-br2",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": true
+        }
+      ],
+      "topTalkers": [],
+      "alerts": [
+        {
+          "rule": "ipsec-sa-missing",
+          "link": "tun-br2",
+          "severity": "critical",
+          "state": "cleared",
+          "n": 0
+        }
+      ],
+      "errors": []
+    },
+    {
+      "phase": "cleared",
+      "label": "알림 해제",
+      "at": "2026-12-16T08:42:21.401Z",
+      "links": [
+        {
+          "id": "hq-wan",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": null
+        },
+        {
+          "id": "br1-wan",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": null
+        },
+        {
+          "id": "br2-wan",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": null
+        },
+        {
+          "id": "tun-br1",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": true
+        },
+        {
+          "id": "tun-br2",
+          "up": true,
+          "utilPct": 0,
+          "errPct": 0,
+          "sa": true
+        }
+      ],
+      "topTalkers": [],
+      "alerts": [],
+      "errors": []
+    }
+  ],
+  "checks": [
+    {
+      "name": "정상 단계에 발생 중이거나 대기 중인 알림이 없다",
+      "passed": true
+    },
+    {
+      "name": "장애 중 알림 발생: ipsec-sa-missing @ tun-br2",
+      "passed": true
+    },
+    {
+      "name": "복구 후 발생 중인 알림이 없다",
+      "passed": true
+    },
+    {
+      "name": "복구 직후 알림이 해제(cleared)로 보고된다",
+      "passed": true
+    }
+  ],
+  "injectOk": true,
+  "recoverOk": true
+}

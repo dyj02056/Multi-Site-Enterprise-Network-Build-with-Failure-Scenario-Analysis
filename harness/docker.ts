@@ -3,6 +3,9 @@ import { promisify } from 'node:util';
 import { NODES } from '../src/lib/scenario';
 import type { Exec } from './types';
 
+/** Lab nodes plus the monitoring service node (not part of ipplan.json). */
+const ALLOWED: readonly string[] = [...NODES, 'mon'];
+
 type ExecFileFn = (
   file: string,
   args: string[],
@@ -20,7 +23,7 @@ export function dockerExec(lab: string, opts: DockerOpts = {}): Exec {
   const timeout = opts.timeoutMs ?? 120_000;
   const run = opts.execFile ?? (promisify(nodeExecFile) as unknown as ExecFileFn);
   return async (node, cmd) => {
-    if (!NODES.includes(node)) throw new Error(`unknown node "${node}"`);
+    if (!ALLOWED.includes(node)) throw new Error(`unknown node "${node}"`);
     try {
       // argv array, never a shell string: node/cmd cannot inject into the host shell.
       const { stdout } = await run('docker', ['exec', `clab-${lab}-${node}`, 'sh', '-c', cmd], {

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 const NODES = ['hq-r', 'br1-r', 'br2-r', 'isp-r', 'hq-sw', 'br1-sw', 'br2-sw', 'hq-h10', 'hq-h20', 'hq-srv30', 'br1-h10', 'br1-h20', 'br2-h10', 'br2-h20'];
 const IDS = ['F1', 'F2', 'F3', 'F4', 'F5'];
-const PAGES = ['/', '/topology', '/ip-plan', '/devices', '/devices/hq-r', '/devices/hq-h10', '/scenarios', ...IDS.map((i) => `/scenarios/${i}`)];
+const PAGES = ['/', '/topology', '/ip-plan', '/devices', '/devices/hq-r', '/devices/hq-h10', '/scenarios', '/monitor', ...IDS.map((i) => `/scenarios/${i}`)];
 
 // Typed fixture: collects console errors and uncaught page errors per test and asserts none at the end.
 // For 404 navigations Chromium may log "Failed to load resource ... 404" for the document itself;
@@ -108,12 +108,12 @@ test('keyboard: Tab reaches first nav link with visible focus outline', async ({
 test('nav links present', async ({ page }) => {
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: '주 메뉴' });
-  for (const t of ['개요', '구성도', 'IP 계획', '장비·설정', '장애 시나리오']) await expect(nav.getByRole('link', { name: t })).toBeVisible();
+  for (const t of ['개요', '구성도', 'IP 계획', '장비·설정', '장애 시나리오', '관제']) await expect(nav.getByRole('link', { name: t })).toBeVisible();
 });
 
 test.describe('mobile 375x812', () => {
   test.use({ viewport: { width: 375, height: 812 } });
-  for (const p of ['/', '/topology', '/ip-plan', '/devices', '/devices/hq-r', '/scenarios', '/scenarios/F1']) {
+  for (const p of ['/', '/topology', '/ip-plan', '/devices', '/devices/hq-r', '/scenarios', '/scenarios/F1', '/monitor']) {
     test(`no horizontal page overflow ${p}`, async ({ page }) => {
       await page.goto(p);
       const o = await page.evaluate(() => ({ sw: document.scrollingElement!.scrollWidth, iw: window.innerWidth }));
@@ -153,4 +153,64 @@ test('security headers are set on pages', async ({ request }) => {
   expect(h['x-frame-options']).toBe('DENY');
   expect(h['referrer-policy']).toBe('strict-origin-when-cross-origin');
   expect(h['permissions-policy']).toContain('camera=()');
+});
+
+// ---- N-2 monitor. The E2E server reads SIMULATED fixtures: M1, M2 present, M3 absent (see playwright.config.ts).
+test.describe('monitor dashboard', () => {
+  const tab = (page: Page, id: string) => page.getByRole('button', { name: new RegExp(`^${id} `) });
+
+  test('shows the three elements on one screen', async ({ page }) => {
+    await page.goto('/monitor');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('관제 대시보드');
+    await expect(page.getByRole('heading', { level: 2, name: '회선 상태' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: /트래픽 상위/ })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: '알림' })).toBeVisible();
+    await expect(page.getByTestId('link-card')).toHaveCount(5);
+  });
+
+  test('M1 replay: baseline is clean, step 3 fires link-down on br1, step 4 clears', async ({ page }) => {
+    await page.goto('/monitor');
+    await expect(page.getByTestId('alerts-empty')).toBeVisible(); // baseline
+    const range = page.locator('#step-range');
+    await range.fill('2'); // alert
+    await expect(page.getByTestId('step-label')).toContainText('알림 발생');
+    await expect(page.getByTestId('alert-list')).toContainText('회선 다운');
+    await expect(page.getByTestId('alert-list')).toContainText('발생 중');
+    await expect(page.locator('[data-link="br1-wan"]')).toContainText('다운');
+    await expect(page.locator('[data-link="hq-wan"]')).toContainText('정상');
+    await range.fill('3'); // recovered
+    await expect(page.getByTestId('alert-list')).toContainText('해제됨');
+    await range.fill('4'); // cleared
+    await expect(page.getByTestId('alerts-empty')).toBeVisible();
+  });
+
+  test('slider is keyboard operable', async ({ page }) => {
+    await page.goto('/monitor');
+    await page.locator('#step-range').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByTestId('step-label')).toContainText('2/5');
+  });
+
+  test('M2: flooding host is top talker and utilisation is shown as a number', async ({ page }) => {
+    await page.goto('/monitor');
+    await tab(page, 'M2').click();
+    await page.locator('#step-range').fill('2');
+    await expect(page.getByTestId('top-list').locator('li').first()).toContainText('10.2.10.10');
+    await expect(page.locator('[data-link="br1-wan"]')).toContainText('이용률 100%');
+    await expect(page.getByTestId('alert-list')).toContainText('이용률 90% 이상');
+  });
+
+  test('M3 has no evidence: 미실행 is shown and no values are invented', async ({ page }) => {
+    await page.goto('/monitor');
+    await tab(page, 'M3').click();
+    await expect(page.getByTestId('not-run')).toContainText('미실행');
+    await expect(page.getByTestId('alerts-empty')).toHaveText('미실행');
+    await expect(page.locator('#step-range')).toHaveCount(0);
+    for (const c of await page.getByTestId('link-card').all()) await expect(c).toContainText('알 수 없음');
+  });
+
+  test('simulated fixtures are labelled as such on the page', async ({ page }) => {
+    await page.goto('/monitor');
+    await expect(page.getByText('test-fixture (simulated lab, NOT real evidence)')).toBeVisible();
+  });
 });

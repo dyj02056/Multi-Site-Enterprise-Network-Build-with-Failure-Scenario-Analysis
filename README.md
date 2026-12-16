@@ -33,6 +33,7 @@
 | 🔁 | **주소 변환(NAT)** | 내부 주소를 공인 주소로 바꿔 인터넷에 연결 |
 | 💥 | **장애 5가지 자동 재현** | 링크 다운, OSPF 타이머 불일치, IPsec 키 불일치, ACL 순서 오류, NAT 예외 누락 |
 | ✅ | **설정 정적 검증기** | 설정 파일의 흔한 실수 8종(IP 중복, 타이머 불일치, 키 불일치 등)을 실행 전에 검사 |
+| 📡 | **관제 대시보드 (N-2)** | 회선 상태(SNMP), 트래픽 상위 송신자(NetFlow), 임계치 알림을 한 화면에서 단계별로 재생 |
 | 📊 | **결과 웹 포털** | 구성도, IP 계획, 설정 파일, 장애별 정상→장애→복구 결과를 한 화면에서 확인 |
 
 <p align="center">
@@ -61,17 +62,44 @@
 
 ```text
 📦 Multi-Site-Enterprise-Network-Build-with-Failure-Scenario-Analysis
-├── 🧪 lab/            네트워크 설정 원본 (라우터 4 · 스위치 3 · 호스트 7, Dockerfile, 토폴로지)
-├── 💥 scenarios/      장애 시나리오 F1 ~ F5 (주입 · 복구 · 검사 명령)
-├── ✅ tools/validate/ 설정 정적 검증기 (오류 8종)
+├── 🧪 lab/            네트워크 설정 원본 (라우터 4 · 스위치 3 · 호스트 7 + 관제 노드, Dockerfile, 토폴로지)
+│   └── monitor/       관제 설정 (수집 대상, 임계치 JSON, 수집기 기동)
+├── 💥 scenarios/      장애 시나리오 F1 ~ F5, 관제 시나리오 M1 ~ M3
+├── ✅ tools/validate/ 설정 정적 검증기 (오류 8종 + 관제 설정 5종)
 ├── 🏃 harness/        실행기: 정상 확인 → 장애 주입 → 증상 관찰 → 복구 → 재확인
 ├── 📊 evidence/       실제 실행 결과 JSON (F1 ~ F5)
+├── 📡 monitor-evidence/ 관제 실행 결과 JSON (M1 ~ M3, 실제 실행 후 생성)
 ├── 🖥️ src/            웹 포털 (Next.js) → Vercel 배포
 ├── 🎨 public/images/  포털과 README에 쓰는 그림 (SVG)
 ├── 🧭 e2e/            화면 자동 테스트 (Playwright)
 ├── 🛠️ scripts/        빌드 보조 스크립트
 ├── ☁️ .devcontainer/  Codespaces 실행 환경
 └── 📚 docs/           계획 · 설계 · 검토 · 테스트 보고서
+```
+
+## 📡 관제 대시보드 (N-2)
+
+장애를 일으키는 것에서 한 걸음 더 나아가, **장애가 났을 때 관제 도구가 그것을 어떻게 알아채는지**를 같은 가상망에서 재현했습니다. 포털의 [/monitor](https://watchtek-network-lab.vercel.app/monitor) 화면에서 회선 상태, 트래픽 상위 송신자, 알림을 한 화면에 보고 단계 슬라이더로 재생할 수 있습니다.
+
+<p align="center">
+  <img src="public/images/monitor.svg" alt="관제 구성도: 라우터의 SNMP 카운터와 NetFlow가 수집기로 모이고, 임계치 JSON으로 알림을 판정해 증거 파일로 저장하며, 포털의 관제 화면이 이를 재생한다" width="100%" />
+</p>
+
+| 시나리오 | 일으키는 일 | 관제에서 보이는 것 |
+|---|---|---|
+| M1 회선 다운 | 지사1 WAN 인터페이스를 내림 | 회선 다운 알림 발생, 복구 후 해제 |
+| M2 트래픽 폭주 | 10Mbps 회선에 지사1 PC가 본사 서버로 대량 전송 | 이용률 90% 이상 알림, 상위 N 1위가 그 PC |
+| M3 터널 이상 | IPsec 키를 틀리게 바꿈 | GRE 터널은 up이라 이용률은 정상이지만 IPsec SA 없음 알림 |
+
+- 알림 기준은 [`lab/monitor/thresholds.json`](lab/monitor/thresholds.json) 한 곳에만 있고, 수집기와 포털이 같은 판정 코드를 씁니다. 조건이 2회 연속 확인되어야 알림이 발생합니다.
+- Vercel은 정적 호스팅이라 실시간 관제 도구에 접속할 수 없습니다. 그래서 포털은 **실제 랩 실행 중에 수집한 스냅샷**(`monitor-evidence/*.json`)만 보여주고, 실행하지 않은 시나리오는 "미실행"으로 표시합니다.
+- 자체 수집기(TypeScript)를 썼고 LibreNMS는 쓰지 않았습니다. 2코어/8GB Codespace에서 14대 랩과 함께 돌리기 위해서입니다.
+
+### 관제 실행
+
+```
+make monitor-evidence   # 랩 배포 -> M1~M3 -> 랩 삭제 (실패해도 항상 삭제)
+git add monitor-evidence && git commit -m "monitor-evidence: codespaces run"
 ```
 
 ## 🔄 진행 순서
@@ -100,7 +128,7 @@ npm ci && npm run dev
 npm run validate
 ```
 
-설정 파일을 읽어 검사 8종(`ipUnique`, `subnetOverlap`, `ospfCoverage`, `ospfTimers`, `ipsecPeerMatch`, `aclOrder`, `natExemption`, `vlanTrunk`)을 수행합니다. Docker 없이 동작합니다.
+설정 파일을 읽어 검사 8종과 관제 설정 검사 5종(SNMP 커뮤니티, 수집기 주소, NetFlow 대상, 회선 참조, 임계치)을 수행합니다. 기본 검사 8종(`ipUnique`, `subnetOverlap`, `ospfCoverage`, `ospfTimers`, `ipsecPeerMatch`, `aclOrder`, `natExemption`, `vlanTrunk`)은 아래와 같습니다. Docker 없이 동작합니다.
 
 ### (c) 실제 랩 실행 (GitHub Codespaces)
 
@@ -125,14 +153,18 @@ git add evidence && git commit -m "evidence: codespaces run"
 - **Linux 브리지 + nftables는 실제 스위치 ACL이 아닙니다.** 802.1Q와 first-match 동작은 재현하지만 실제 스위치의 ACL, STP, TCAM 동작과는 차이가 있습니다.
 - **GNS3/EVE-NG, Cisco IOS를 쓰지 않았습니다.** 설치와 라이선스 부담 없이 Codespaces에서 실제로 구동하기 위해 containerlab + FRRouting + strongSwan + nftables를 선택했습니다. 설정 문법은 Cisco IOS가 아닙니다.
 - 포털은 저장된 증거를 보여주는 정적 페이지이며 실시간 랩 상태는 보여주지 않습니다.
-- F1에서 장애 중에도 IPsec 연결 정보(SA)가 남아 있는 것은 연결 끊김 감지(DPD, 10초) 지연 때문입니다. F3 정상 상태의 ESP 확인 1건은 미충족으로 기록돼 있습니다(원인 미확인, 결론에는 영향 없음).
+- 관제(N-2)는 Codespaces에서 실제로 실행해 M1~M3 모두 알림 발생과 해제를 확인했습니다. 다만 속도 제한(tc tbf 10Mbps) 회선의 이용률이 공칭 대비 약 119%로 측정되는 현상이 있으며 원인은 확정하지 못했습니다(docs/N2-implementation-log.md).
+- 관제 수집기는 각 라우터 안에서 루프백으로 SNMP를 조회합니다(네트워크를 건너는 SNMP 폴링이 아닙니다).
+- F1에서 장애 중에도 IPsec 연결 정보(SA)가 남아 있는 것은 연결 끊김 감지(DPD, 10초) 지연 때문입니다. F3 정상 상태의 ESP 확인 1건이 미충족이던 원인은 주소를 고정한 프로브가 부팅 직후 관리망 주소로 맺힌 SA와 어긋난 것이었고, 프로브를 주소 비의존으로 고쳐 재실행한 결과 통과했습니다(부팅 시 SA가 관리망 주소로 맺히던 이유는 미확인).
 
 ## 프로젝트 구조 (상세)
 
 | 경로 | 설명 |
 |---|---|
 | `lab/` | Dockerfile, `watchtek.clab.yml`, 장비별 설정(`devices/`), `ipplan.json`, `preflight.sh` |
-| `scenarios/` | 장애 시나리오 F1~F5 정의(JSON) |
+| `scenarios/` | 장애 시나리오 F1~F5, 관제 시나리오 M1~M3 정의(JSON) |
+| `lab/monitor/` | 관제 설정: `monitor.json`(수집 대상), `thresholds.json`(알림 임계치), `mon-setup.sh` |
+| `monitor-evidence/` | 관제 실제 실행 결과 JSON (`make monitor-evidence`로 생성) |
 | `tools/validate/` | 정적 설정 검증기(8종) |
 | `harness/` | 기준선, 장애 주입, 증상, 복구, 재검증, 증거 기록 |
 | `evidence/` | 실제 실행 결과 JSON (`make all-evidence`로 생성) |

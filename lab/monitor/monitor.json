@@ -1,0 +1,15 @@
+{
+  "collector": { "ip": "172.20.20.100", "port": 2055 },
+  "snmp": { "version": "2c", "community": "labonly-ro", "port": 161 },
+  "capacityBps": 10000000,
+  "intervalSec": 10,
+  "flowWaitSec": 4,
+  "topN": 5,
+  "links": [
+    { "id": "hq-wan", "label": "본사 WAN", "site": "hq", "kind": "wan", "node": "hq-r", "ifName": "eth1" },
+    { "id": "br1-wan", "label": "지사1 WAN", "site": "br1", "kind": "wan", "node": "br1-r", "ifName": "eth1" },
+    { "id": "br2-wan", "label": "지사2 WAN", "site": "br2", "kind": "wan", "node": "br2-r", "ifName": "eth1" },
+    { "id": "tun-br1", "label": "본사-지사1 터널", "site": "br1", "kind": "tunnel", "node": "hq-r", "ifName": "gre-br1", "saChild": "gre-br1" },
+    { "id": "tun-br2", "label": "본사-지사2 터널", "site": "br2", "kind": "tunnel", "node": "hq-r", "ifName": "gre-br2", "saChild": "gre-br2" }
+  ]
+}

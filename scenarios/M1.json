@@ -1,0 +1,61 @@
+{
+  "id": "M1",
+  "title": "M1 회선 다운",
+  "summary": "지사1 라우터(br1-r)의 WAN 인터페이스(eth1)를 내린다. SNMP ifOperStatus가 down(2)이 되고, 2회 연속 확인되면 '회선 다운' 알림이 발생한다. 복구 후 알림이 해제되어야 한다. 계획서의 hq-r 대신 br1-r을 쓴 이유: 본사 WAN을 내리면 수집 경로와 두 지사 터널이 함께 끊겨 증상이 섞인다.",
+  "setup": [
+    {
+      "node": "hq-r",
+      "cmd": "tc qdisc replace dev eth1 root tbf rate 10mbit burst 32kbit latency 400ms"
+    },
+    {
+      "node": "br1-r",
+      "cmd": "tc qdisc replace dev eth1 root tbf rate 10mbit burst 32kbit latency 400ms"
+    },
+    {
+      "node": "br2-r",
+      "cmd": "tc qdisc replace dev eth1 root tbf rate 10mbit burst 32kbit latency 400ms"
+    }
+  ],
+  "inject": [
+    {
+      "node": "br1-r",
+      "cmd": "ip link set eth1 down"
+    }
+  ],
+  "recover": [
+    {
+      "node": "br1-r",
+      "cmd": "ip link set eth1 up && ip addr replace 198.51.100.6/30 dev eth1 && ip route replace default via 198.51.100.5"
+    },
+    {
+      "node": "hq-r",
+      "cmd": "swanctl --initiate --child gre-br1 --timeout 10 || true"
+    }
+  ],
+  "teardown": [
+    {
+      "node": "hq-r",
+      "cmd": "tc qdisc del dev eth1 root 2>/dev/null || true"
+    },
+    {
+      "node": "br1-r",
+      "cmd": "tc qdisc del dev eth1 root 2>/dev/null || true"
+    },
+    {
+      "node": "br2-r",
+      "cmd": "tc qdisc del dev eth1 root 2>/dev/null || true"
+    }
+  ],
+  "settleSec": 5,
+  "expect": {
+    "firing": [
+      {
+        "rule": "link-down",
+        "link": "br1-wan"
+      }
+    ]
+  },
+  "rootCause": "br1-r eth1이 관리상 down 이어서 ifOperStatus가 2(down)로 보고된다. 인터페이스를 올려도 기본 경로는 되살아나지 않으므로 경로를 다시 넣어야 한다.",
+  "fix": "인터페이스를 올리고 주소·기본 경로를 복구한 뒤 본사에서 IPsec 자식 SA를 다시 개시한다.",
+  "prevention": "회선 다운 알림(2회 연속 확인)을 임계치 JSON 하나로 관리하고, 복구 절차에 경로·SA 재확인을 포함한다."
+}

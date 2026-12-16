@@ -13,7 +13,8 @@
     "e2e": "playwright test",
     "validate": "tsx tools/validate/cli.ts",
     "scenarios": "tsx harness/cli.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "monitor": "tsx harness/monitor-cli.ts"
   },
   "dependencies": {
     "next": "16.5",

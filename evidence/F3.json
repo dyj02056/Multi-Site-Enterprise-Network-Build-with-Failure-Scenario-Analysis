@@ -1,7 +1,7 @@
 {
   "scenarioId": "F3",
-  "ranAt": "2026-12-16T07:27:42.471Z",
-  "env": "codespaces:8b5caf1",
+  "ranAt": "2026-12-16T08:46:54.694Z",
+  "env": "codespaces:ba9e0b0",
   "phases": {
     "baseline": [
       {
@@ -9,7 +9,7 @@
         "node": "hq-r",
         "cmd": "swanctl --list-sas | grep to-br2",
         "code": 0,
-        "output": "to-br2: #2, ESTABLISHED, IKEv2, 61e38eaf401b56d8_i* cb93b74eee337d61_r\n",
+        "output": "to-br2: #3, ESTABLISHED, IKEv2, cd1b897b84c8d168_i* 3d6d76a8bad0b447_r\n",
         "truncated": false,
         "passed": true
       },
@@ -18,25 +18,25 @@
         "node": "br2-r",
         "cmd": "swanctl --list-sas",
         "code": 0,
-        "output": "to-hq: #1, ESTABLISHED, IKEv2, 61e38eaf401b56d8_i cb93b74eee337d61_r*\n  local  'br2-r' @ 172.20.20.10[4500]\n  remote 'hq-r' @ 172.20.20.14[4500]\n  AES_CBC-256/HMAC_SHA2_256_128/PRF_HMAC_SHA2_256/MODP_2048\n  established 229s ago, rekeying in 13440s\n  gre-hq: #1, reqid 2, INSTALLED, TRANSPORT, ESP:AES_CBC-256/HMAC_SHA2_256_128\n    installed 229s ago, rekeying in 3020s, expires in 3731s\n    in  c06a1797,   3288 bytes,    30 packets,   180s ago\n    out c84ccbb9,   2352 bytes,    25 packets\n    local  172.20.20.10/32[gre]\n    remote 172.20.20.14/32[gre]\n",
+        "output": "to-hq: #2, ESTABLISHED, IKEv2, cd1b897b84c8d168_i 3d6d76a8bad0b447_r*\n  local  'br2-r' @ 172.20.20.12[4500]\n  remote 'hq-r' @ 172.20.20.4[4500]\n  AES_CBC-256/HMAC_SHA2_256_128/PRF_HMAC_SHA2_256/MODP_2048\n  established 235s ago, rekeying in 13967s\n  gre-hq: #1, reqid 2, INSTALLED, TRANSPORT, ESP:AES_CBC-256/HMAC_SHA2_256_128\n    installed 235s ago, rekeying in 3051s, expires in 3725s\n    in  c6199d8e,   3432 bytes,    30 packets,   180s ago\n    out cd0f9b4c,   2768 bytes,    29 packets\n    local  172.20.20.12/32[gre]\n    remote 172.20.20.4/32[gre]\n",
         "truncated": false,
         "passed": true
       },
       {
-        "name": "hq-r xfrm 상태(지사2 ESP)",
+        "name": "hq-r 지사2 ESP SA (INSTALLED)",
         "node": "hq-r",
-        "cmd": "ip xfrm state",
+        "cmd": "swanctl --list-sas | grep gre-br2 | grep INSTALLED",
         "code": 0,
-        "output": "src 172.20.20.14 dst 172.20.20.10\n\tproto esp spi 0xc06a1797 reqid 1 mode transport\n\treplay-window 0 \n\tauth-trunc hmac(sha256) 0x892a7fb225f9180593fd646c8998660c5d3cc6595070a2581c596f38439ac155 128\n\tenc cbc(aes) 0xc116d6cc9727667fb03aca734bbb7a3846b770cbd637d8a28e805aba8b0abe04\n\tanti-replay context: seq 0x0, oseq 0x1e, bitmap 0x00000000\n\tsel src 172.20.20.14/32 dst 172.20.20.10/32 \nsrc 172.20.20.10 dst 172.20.20.14\n\tproto esp spi 0xc84ccbb9 reqid 1 mode transport\n\treplay-window 32 \n\tauth-trunc hmac(sha256) 0x7b7e5dc9e9d277158ab1a50c4bf38934bc4be09b33221f65dd56fe64eb493d2b 128\n\tenc cbc(aes) 0xa46ac80f0fb2dee304e44159b886737f96c1c16efc14aa77739451362f152453\n\tanti-replay context: seq 0x19, oseq 0x0, bitmap 0x01ffffff\n\tsel src 172.20.20.10/32 dst 172.20.20.14/32 \nsrc 172.20.20.14 dst 172.20.20.6\n\tproto esp spi 0xc2afab79 reqid 3 mode transport\n\treplay-window 0 \n\tauth-trunc hmac(sha256) 0x38c9b45725d83474a17d096c291783791130d4a93b4e8767231e46b42d0b60ec 128\n\tenc cbc(aes) 0x5f41987fbae25756b95eef055a0116d844300188364e2eeb1d0d0c15afeb3039\n\tanti-replay context: seq 0x0, oseq 0x1e, bitmap 0x00000000\n\tsel src 172.20.20.14/32 dst 172.20.20.6/32 \nsrc 172.20.20.6 dst 172.20.20.14\n\tproto esp spi 0xc8c3c8a5 reqid 3 mode transport\n\treplay-window 32 \n\tauth-trunc hmac(sha256) 0xac9e1255959bb6296decb65ac82aace6d2361d5b8b58277c5f270bacfad3d419 128\n\tenc cbc(aes) 0xd4fe059f1da915ed8403938854a61a990c619e46842570c78eb6f461129a42f3\n\tanti-replay context: seq 0x1a, oseq 0x0, bitmap 0x03ffffff\n\tsel src 172.20.20.6/32 dst 172.20.20.14/32 \n",
+        "output": "  gre-br2: #1, reqid 3, INSTALLED, TRANSPORT, ESP:AES_CBC-256/HMAC_SHA2_256_128\n",
         "truncated": false,
-        "passed": false
+        "passed": true
       },
       {
         "name": "본사-지사2 ping (통제: 장애 중에도 통과할 수 있음)",
         "node": "hq-h10",
         "cmd": "ping -c 3 -W 2 10.3.10.10",
         "code": 0,
-        "output": "PING 10.3.10.10 (10.3.10.10): 56 data bytes\n64 bytes from 10.3.10.10: seq=0 ttl=62 time=0.278 ms\n64 bytes from 10.3.10.10: seq=1 ttl=62 time=0.174 ms\n64 bytes from 10.3.10.10: seq=2 ttl=62 time=0.177 ms\n\n--- 10.3.10.10 ping statistics ---\n3 packets transmitted, 3 packets received, 0% packet loss\nround-trip min/avg/max = 0.174/0.209/0.278 ms\n",
+        "output": "PING 10.3.10.10 (10.3.10.10): 56 data bytes\n64 bytes from 10.3.10.10: seq=0 ttl=62 time=0.237 ms\n64 bytes from 10.3.10.10: seq=1 ttl=62 time=0.190 ms\n64 bytes from 10.3.10.10: seq=2 ttl=62 time=0.193 ms\n\n--- 10.3.10.10 ping statistics ---\n3 packets transmitted, 3 packets received, 0% packet loss\nround-trip min/avg/max = 0.190/0.206/0.237 ms\n",
         "truncated": false,
         "passed": true
       }
@@ -61,11 +61,11 @@
         "passed": false
       },
       {
-        "name": "hq-r xfrm 상태(지사2 ESP)",
+        "name": "hq-r 지사2 ESP SA (INSTALLED)",
         "node": "hq-r",
-        "cmd": "ip xfrm state",
-        "code": 0,
-        "output": "src 172.20.20.14 dst 172.20.20.6\n\tproto esp spi 0xc2afab79 reqid 3 mode transport\n\treplay-window 0 \n\tauth-trunc hmac(sha256) 0x38c9b45725d83474a17d096c291783791130d4a93b4e8767231e46b42d0b60ec 128\n\tenc cbc(aes) 0x5f41987fbae25756b95eef055a0116d844300188364e2eeb1d0d0c15afeb3039\n\tanti-replay context: seq 0x0, oseq 0x1e, bitmap 0x00000000\n\tsel src 172.20.20.14/32 dst 172.20.20.6/32 \nsrc 172.20.20.6 dst 172.20.20.14\n\tproto esp spi 0xc8c3c8a5 reqid 3 mode transport\n\treplay-window 32 \n\tauth-trunc hmac(sha256) 0xac9e1255959bb6296decb65ac82aace6d2361d5b8b58277c5f270bacfad3d419 128\n\tenc cbc(aes) 0xd4fe059f1da915ed8403938854a61a990c619e46842570c78eb6f461129a42f3\n\tanti-replay context: seq 0x1a, oseq 0x0, bitmap 0x03ffffff\n\tsel src 172.20.20.6/32 dst 172.20.20.14/32 \n",
+        "cmd": "swanctl --list-sas | grep gre-br2 | grep INSTALLED",
+        "code": 1,
+        "output": "",
         "truncated": false,
         "passed": false
       },
@@ -74,7 +74,7 @@
         "node": "hq-h10",
         "cmd": "ping -c 3 -W 2 10.3.10.10",
         "code": 0,
-        "output": "PING 10.3.10.10 (10.3.10.10): 56 data bytes\n64 bytes from 10.3.10.10: seq=0 ttl=62 time=0.211 ms\n64 bytes from 10.3.10.10: seq=1 ttl=62 time=0.202 ms\n64 bytes from 10.3.10.10: seq=2 ttl=62 time=0.166 ms\n\n--- 10.3.10.10 ping statistics ---\n3 packets transmitted, 3 packets received, 0% packet loss\nround-trip min/avg/max = 0.166/0.193/0.211 ms\n",
+        "output": "PING 10.3.10.10 (10.3.10.10): 56 data bytes\n64 bytes from 10.3.10.10: seq=0 ttl=62 time=0.248 ms\n64 bytes from 10.3.10.10: seq=1 ttl=62 time=0.180 ms\n64 bytes from 10.3.10.10: seq=2 ttl=62 time=0.181 ms\n\n--- 10.3.10.10 ping statistics ---\n3 packets transmitted, 3 packets received, 0% packet loss\nround-trip min/avg/max = 0.180/0.203/0.248 ms\n",
         "truncated": false,
         "passed": true
       }
@@ -85,7 +85,7 @@
         "node": "hq-r",
         "cmd": "swanctl --list-sas | grep to-br2",
         "code": 0,
-        "output": "to-br2: #4, ESTABLISHED, IKEv2, 557cf38b308df4c0_i* de0c61b3a96bd1b8_r\n",
+        "output": "to-br2: #6, ESTABLISHED, IKEv2, b71d0aa741cbb5ee_i* 7eba0e970050a05e_r\n",
         "truncated": false,
         "passed": true
       },
@@ -94,16 +94,16 @@
         "node": "br2-r",
         "cmd": "swanctl --list-sas",
         "code": 0,
-        "output": "to-hq: #3, ESTABLISHED, IKEv2, 557cf38b308df4c0_i de0c61b3a96bd1b8_r*\n  local  'br2-r' @ 198.51.100.10[4500]\n  remote 'hq-r' @ 198.51.100.1[4500]\n  AES_CBC-256/HMAC_SHA2_256_128/PRF_HMAC_SHA2_256/MODP_2048\n  established 15s ago, rekeying in 13162s\n  gre-hq: #2, reqid 1, INSTALLED, TRANSPORT, ESP:AES_CBC-256/HMAC_SHA2_256_128\n    installed 15s ago, rekeying in 3402s, expires in 3945s\n    in  cd1e58d8,    144 bytes,     2 packets,     5s ago\n    out cf05b682,     72 bytes,     1 packets,     9s ago\n    local  198.51.100.10/32[gre]\n    remote 198.51.100.1/32[gre]\n",
+        "output": "to-hq: #4, ESTABLISHED, IKEv2, b71d0aa741cbb5ee_i 7eba0e970050a05e_r*\n  local  'br2-r' @ 198.51.100.10[4500]\n  remote 'hq-r' @ 198.51.100.1[4500]\n  AES_CBC-256/HMAC_SHA2_256_128/PRF_HMAC_SHA2_256/MODP_2048\n  established 15s ago, rekeying in 13770s\n  gre-hq: #2, reqid 1, INSTALLED, TRANSPORT, ESP:AES_CBC-256/HMAC_SHA2_256_128\n    installed 15s ago, rekeying in 3272s, expires in 3945s\n    in  c4fffbdf,    144 bytes,     2 packets,     4s ago\n    out c4f9931c,    144 bytes,     2 packets,     4s ago\n    local  198.51.100.10/32[gre]\n    remote 198.51.100.1/32[gre]\n",
         "truncated": false,
         "passed": true
       },
       {
-        "name": "hq-r xfrm 상태(지사2 ESP)",
+        "name": "hq-r 지사2 ESP SA (INSTALLED)",
         "node": "hq-r",
-        "cmd": "ip xfrm state",
+        "cmd": "swanctl --list-sas | grep gre-br2 | grep INSTALLED",
         "code": 0,
-        "output": "src 198.51.100.1 dst 198.51.100.10\n\tproto esp spi 0xcd1e58d8 reqid 2 mode transport\n\treplay-window 0 \n\tauth-trunc hmac(sha256) 0x8f1b0e15260a6f12ee0f98e16922d7c1aafb18a04568fef2ba52be4bc1fabe2a 128\n\tenc cbc(aes) 0x5f9b4f101f703a06add6a1830e108530aa7924c3802939213d86216c19b5a435\n\tlastused 2026-12-16 07:28:12\n\tanti-replay context: seq 0x0, oseq 0x2, bitmap 0x00000000\n\tsel src 198.51.100.1/32 dst 198.51.100.10/32 \nsrc 198.51.100.10 dst 198.51.100.1\n\tproto esp spi 0xcf05b682 reqid 2 mode transport\n\treplay-window 32 \n\tauth-trunc hmac(sha256) 0x655d4841639ce47afd75feb9a87854e599e4c7f411d644b90261d5e7d80280e5 128\n\tenc cbc(aes) 0x2a310f719dcfcaaafb7b972cd8d747e0bf813dffef9cd02097c937acf1f01c08\n\tlastused 2026-12-16 07:28:08\n\tanti-replay context: seq 0x1, oseq 0x0, bitmap 0x00000001\n\tsel src 198.51.100.10/32 dst 198.51.100.1/32 \nsrc 172.20.20.14 dst 172.20.20.6\n\tproto esp spi 0xc2afab79 reqid 3 mode transport\n\treplay-window 0 \n\tauth-trunc hmac(sha256) 0x38c9b45725d83474a17d096c291783791130d4a93b4e8767231e46b42d0b60ec 128\n\tenc cbc(aes) 0x5f41987fbae25756b95eef055a0116d844300188364e2eeb1d0d0c15afeb3039\n\tanti-replay context: seq 0x0, oseq 0x1e, bitmap 0x00000000\n\tsel src 172.20.20.14/32 dst 172.20.20.6/32 \nsrc 172.20.20.6 dst 172.20.20.14\n\tproto esp spi 0xc8c3c8a5 reqid 3 mode transport\n\treplay-window 32 \n\tauth-trunc hmac(sha256) 0xac9e1255959bb6296decb65ac82aace6d2361d5b8b58277c5f270bacfad3d419 128\n\tenc cbc(aes) 0xd4fe059f1da915ed8403938854a61a990c619e46842570c78eb6f461129a42f3\n\tanti-replay context: seq 0x1a, oseq 0x0, bitmap 0x03ffffff\n\tsel src 172.20.20.6/32 dst 172.20.20.14/32 \n",
+        "output": "  gre-br2: #5, reqid 2, INSTALLED, TRANSPORT, ESP:AES_CBC-256/HMAC_SHA2_256_128\n",
         "truncated": false,
         "passed": true
       },
@@ -112,7 +112,7 @@
         "node": "hq-h10",
         "cmd": "ping -c 3 -W 2 10.3.10.10",
         "code": 0,
-        "output": "PING 10.3.10.10 (10.3.10.10): 56 data bytes\n64 bytes from 10.3.10.10: seq=0 ttl=62 time=0.315 ms\n64 bytes from 10.3.10.10: seq=1 ttl=62 time=0.259 ms\n64 bytes from 10.3.10.10: seq=2 ttl=62 time=0.246 ms\n\n--- 10.3.10.10 ping statistics ---\n3 packets transmitted, 3 packets received, 0% packet loss\nround-trip min/avg/max = 0.246/0.273/0.315 ms\n",
+        "output": "PING 10.3.10.10 (10.3.10.10): 56 data bytes\n64 bytes from 10.3.10.10: seq=0 ttl=62 time=0.309 ms\n64 bytes from 10.3.10.10: seq=1 ttl=62 time=0.270 ms\n64 bytes from 10.3.10.10: seq=2 ttl=62 time=0.284 ms\n\n--- 10.3.10.10 ping statistics ---\n3 packets transmitted, 3 packets received, 0% packet loss\nround-trip min/avg/max = 0.270/0.287/0.309 ms\n",
         "truncated": false,
         "passed": true
       }

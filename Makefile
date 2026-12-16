@@ -12,6 +12,9 @@ down:
 scenarios:
 	npm run scenarios -- all --env $(ENV_LABEL)
 
+monitor:
+	npm run monitor -- all --env $(ENV_LABEL)
+
 validate:
 	npm run validate
 
@@ -26,4 +29,8 @@ preflight:
 all-evidence:
 	@$(MAKE) up && sleep 45 && $(MAKE) scenarios; rc=$$?; $(MAKE) down; exit $$rc
 
-.PHONY: up down scenarios validate web preflight all-evidence
+# N-2: 관제 시나리오 M1~M3. all-evidence 와 같은 방식으로 실패해도 항상 down 을 실행한다.
+monitor-evidence:
+	@$(MAKE) up && sleep 45 && $(MAKE) monitor; rc=$$?; $(MAKE) down; exit $$rc
+
+.PHONY: up down scenarios monitor monitor-evidence validate web preflight all-evidence

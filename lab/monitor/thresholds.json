@@ -1,0 +1,10 @@
+{
+  "forSamples": 2,
+  "rules": [
+    { "id": "link-down", "title": "회선 다운", "metric": "up", "op": "==", "value": 0, "severity": "critical" },
+    { "id": "util-warn", "title": "이용률 70% 이상", "metric": "utilPct", "op": ">=", "value": 70, "severity": "warning" },
+    { "id": "util-crit", "title": "이용률 90% 이상", "metric": "utilPct", "op": ">=", "value": 90, "severity": "critical" },
+    { "id": "err-rate", "title": "패킷 오류율 1% 이상", "metric": "errPct", "op": ">=", "value": 1, "severity": "warning" },
+    { "id": "ipsec-sa-missing", "title": "IPsec SA 없음", "metric": "sa", "op": "==", "value": 0, "severity": "critical", "appliesTo": "tunnel" }
+  ]
+}

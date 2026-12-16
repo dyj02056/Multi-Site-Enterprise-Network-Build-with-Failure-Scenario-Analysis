@@ -1,0 +1,43 @@
+{
+  "id": "M3",
+  "title": "M3 터널 이상(IPsec SA 소실)",
+  "summary": "F3와 같은 방법으로 br2-r의 사전공유키를 틀리게 바꾼다. 터널 인터페이스(GRE)는 up이고 평문 트래픽도 계속 흐르므로 이용률·회선 상태로는 보이지 않는다. 대신 IPsec SA 개수(swanctl)를 관제하여 'IPsec SA 없음' 알림이 발생해야 한다.",
+  "setup": [],
+  "inject": [
+    {
+      "node": "br2-r",
+      "cmd": "sed -i 's/labonly-psk-hq-br2/labonly-psk-WRONG/' /etc/swanctl/swanctl.conf && swanctl --load-all"
+    },
+    {
+      "node": "br2-r",
+      "cmd": "swanctl --terminate --ike to-hq || true"
+    },
+    {
+      "node": "hq-r",
+      "cmd": "swanctl --initiate --child gre-br2 --timeout 10 || true"
+    }
+  ],
+  "recover": [
+    {
+      "node": "br2-r",
+      "cmd": "sed -i 's/labonly-psk-WRONG/labonly-psk-hq-br2/' /etc/swanctl/swanctl.conf && swanctl --load-all"
+    },
+    {
+      "node": "hq-r",
+      "cmd": "swanctl --initiate --child gre-br2 --timeout 10 || true; sleep 5"
+    }
+  ],
+  "teardown": [],
+  "settleSec": 5,
+  "expect": {
+    "firing": [
+      {
+        "rule": "ipsec-sa-missing",
+        "link": "tun-br2"
+      }
+    ]
+  },
+  "rootCause": "양 끝 PSK 불일치로 IKE_AUTH가 실패하여 ESP SA가 만들어지지 않는다. GRE 터널은 평문으로 계속 흐르므로 인터페이스 상태나 이용률은 정상으로 보인다.",
+  "fix": "br2-r의 secret을 hq-r과 같은 값으로 되돌리고 swanctl --load-all 후 SA를 다시 개시한다.",
+  "prevention": "터널 인터페이스 상태만 보지 말고 IPsec SA 개수를 함께 관제한다. 관제 지표는 장애가 어느 계층에 나타나는지에 맞춰 골라야 한다."
+}
