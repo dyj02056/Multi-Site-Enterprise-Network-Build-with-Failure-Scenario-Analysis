@@ -1,7 +1,7 @@
 {
   "scenarioId": "F2",
-  "ranAt": "2026-12-16T07:26:18.608Z",
-  "env": "codespaces:8b5caf1",
+  "ranAt": "2026-12-16T08:45:30.815Z",
+  "env": "codespaces:ba9e0b0",
   "phases": {
     "baseline": [
       {
@@ -9,7 +9,7 @@
         "node": "hq-r",
         "cmd": "vtysh -c \"show ip ospf neighbor\"",
         "code": 0,
-        "output": "\nNeighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.255.0.2        1 Full/-          35.885s           31.122s 172.16.1.2      gre-br1:172.16.1.1                   0     0     0\n10.255.0.3        1 Full/-          35.884s           39.705s 172.16.2.2      gre-br2:172.16.2.1                   0     0     0\n\n",
+        "output": "\nNeighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.255.0.2        1 Full/-          35.823s           38.778s 172.16.1.2      gre-br1:172.16.1.1                   0     0     0\n10.255.0.3        1 Full/-          35.513s           34.485s 172.16.2.2      gre-br2:172.16.2.1                   0     0     0\n\n",
         "truncated": false,
         "passed": true
       },
@@ -18,7 +18,7 @@
         "node": "br1-r",
         "cmd": "vtysh -c \"show ip ospf interface gre-hq\"",
         "code": 0,
-        "output": "gre-hq is up\n  ifindex 9, MTU 1400 bytes, BW 0 Mbit <UP,LOWER_UP,POINTOPOINT,RUNNING,NOARP,MULTICAST>\n  Internet Address 172.16.1.2/30, Broadcast 172.16.1.3, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.255.0.2, Network Type POINTOPOINT, Cost: 10\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 10s, Dead 40s, Wait 40s, Retransmit 5\n    Hello due in 1.062s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 3\n\n",
+        "output": "gre-hq is up\n  ifindex 9, MTU 1400 bytes, BW 0 Mbit <UP,LOWER_UP,POINTOPOINT,RUNNING,NOARP,MULTICAST>\n  Internet Address 172.16.1.2/30, Broadcast 172.16.1.3, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.255.0.2, Network Type POINTOPOINT, Cost: 10\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 10s, Dead 40s, Wait 40s, Retransmit 5\n    Hello due in 8.707s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 3\n\n",
         "truncated": false,
         "passed": true
       },
@@ -27,7 +27,7 @@
         "node": "hq-h10",
         "cmd": "ping -c 3 -W 2 10.2.10.10",
         "code": 0,
-        "output": "PING 10.2.10.10 (10.2.10.10): 56 data bytes\n64 bytes from 10.2.10.10: seq=0 ttl=62 time=0.212 ms\n64 bytes from 10.2.10.10: seq=1 ttl=62 time=0.176 ms\n64 bytes from 10.2.10.10: seq=2 ttl=62 time=0.244 ms\n\n--- 10.2.10.10 ping statistics ---\n3 packets transmitted, 3 packets received, 0% packet loss\nround-trip min/avg/max = 0.176/0.210/0.244 ms\n",
+        "output": "PING 10.2.10.10 (10.2.10.10): 56 data bytes\n64 bytes from 10.2.10.10: seq=0 ttl=62 time=0.254 ms\n64 bytes from 10.2.10.10: seq=1 ttl=62 time=0.188 ms\n64 bytes from 10.2.10.10: seq=2 ttl=62 time=0.191 ms\n\n--- 10.2.10.10 ping statistics ---\n3 packets transmitted, 3 packets received, 0% packet loss\nround-trip min/avg/max = 0.188/0.211/0.254 ms\n",
         "truncated": false,
         "passed": true
       },
@@ -36,7 +36,7 @@
         "node": "hq-r",
         "cmd": "vtysh -c \"show ip route 10.2.10.0/24\"",
         "code": 0,
-        "output": "Routing entry for 10.2.10.0/24\n  Known via \"ospf\", distance 110, metric 20, best\n  Last update 00:00:34 ago\n  * 172.16.1.2, via gre-br1, weight 1\n\n",
+        "output": "Routing entry for 10.2.10.0/24\n  Known via \"ospf\", distance 110, metric 20, best\n  Last update 00:00:33 ago\n  * 172.16.1.2, via gre-br1, weight 1\n\n",
         "truncated": false,
         "passed": true
       }
@@ -47,7 +47,7 @@
         "node": "hq-r",
         "cmd": "vtysh -c \"show ip ospf neighbor\"",
         "code": 0,
-        "output": "\nNeighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.255.0.3        1 Full/-          1m23s             32.395s 172.16.2.2      gre-br2:172.16.2.1                   0     0     0\n\n",
+        "output": "\nNeighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.255.0.3        1 Full/-          1m22s             37.156s 172.16.2.2      gre-br2:172.16.2.1                   0     0     0\n\n",
         "truncated": false,
         "passed": true
       },
@@ -56,7 +56,7 @@
         "node": "br1-r",
         "cmd": "vtysh -c \"show ip ospf interface gre-hq\"",
         "code": 0,
-        "output": "gre-hq is up\n  ifindex 9, MTU 1400 bytes, BW 0 Mbit <UP,LOWER_UP,POINTOPOINT,RUNNING,NOARP,MULTICAST>\n  Internet Address 172.16.1.2/30, Broadcast 172.16.1.3, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.255.0.2, Network Type POINTOPOINT, Cost: 10\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 5s, Dead 20s, Wait 20s, Retransmit 5\n    Hello due in 4.864s\n  Neighbor Count is 0, Adjacent neighbor count is 0\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 3\n\n",
+        "output": "gre-hq is up\n  ifindex 9, MTU 1400 bytes, BW 0 Mbit <UP,LOWER_UP,POINTOPOINT,RUNNING,NOARP,MULTICAST>\n  Internet Address 172.16.1.2/30, Broadcast 172.16.1.3, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.255.0.2, Network Type POINTOPOINT, Cost: 10\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 5s, Dead 20s, Wait 20s, Retransmit 5\n    Hello due in 4.896s\n  Neighbor Count is 0, Adjacent neighbor count is 0\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 3\n\n",
         "truncated": false,
         "passed": false
       },
@@ -85,7 +85,7 @@
         "node": "hq-r",
         "cmd": "vtysh -c \"show ip ospf neighbor\"",
         "code": 0,
-        "output": "\nNeighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.255.0.2        1 Full/-          20.061s           39.937s 172.16.1.2      gre-br1:172.16.1.1                   0     0     0\n10.255.0.3        1 Full/-          1m57s             38.088s 172.16.2.2      gre-br2:172.16.2.1                   0     0     0\n\n",
+        "output": "\nNeighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.255.0.2        1 Full/-          20.063s           39.939s 172.16.1.2      gre-br1:172.16.1.1                   0     0     0\n10.255.0.3        1 Full/-          1m57s             32.847s 172.16.2.2      gre-br2:172.16.2.1                   0     0     0\n\n",
         "truncated": false,
         "passed": true
       },
@@ -94,7 +94,7 @@
         "node": "br1-r",
         "cmd": "vtysh -c \"show ip ospf interface gre-hq\"",
         "code": 0,
-        "output": "gre-hq is up\n  ifindex 9, MTU 1400 bytes, BW 0 Mbit <UP,LOWER_UP,POINTOPOINT,RUNNING,NOARP,MULTICAST>\n  Internet Address 172.16.1.2/30, Broadcast 172.16.1.3, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.255.0.2, Network Type POINTOPOINT, Cost: 10\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 10s, Dead 40s, Wait 40s, Retransmit 5\n    Hello due in 9.872s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 4\n\n",
+        "output": "gre-hq is up\n  ifindex 9, MTU 1400 bytes, BW 0 Mbit <UP,LOWER_UP,POINTOPOINT,RUNNING,NOARP,MULTICAST>\n  Internet Address 172.16.1.2/30, Broadcast 172.16.1.3, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.255.0.2, Network Type POINTOPOINT, Cost: 10\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 10s, Dead 40s, Wait 40s, Retransmit 5\n    Hello due in 9.878s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 4\n\n",
         "truncated": false,
         "passed": true
       },
@@ -103,7 +103,7 @@
         "node": "hq-h10",
         "cmd": "ping -c 3 -W 2 10.2.10.10",
         "code": 0,
-        "output": "PING 10.2.10.10 (10.2.10.10): 56 data bytes\n64 bytes from 10.2.10.10: seq=0 ttl=62 time=0.227 ms\n64 bytes from 10.2.10.10: seq=1 ttl=62 time=0.169 ms\n64 bytes from 10.2.10.10: seq=2 ttl=62 time=0.168 ms\n\n--- 10.2.10.10 ping statistics ---\n3 packets transmitted, 3 packets received, 0% packet loss\nround-trip min/avg/max = 0.168/0.188/0.227 ms\n",
+        "output": "PING 10.2.10.10 (10.2.10.10): 56 data bytes\n64 bytes from 10.2.10.10: seq=0 ttl=62 time=0.214 ms\n64 bytes from 10.2.10.10: seq=1 ttl=62 time=0.197 ms\n64 bytes from 10.2.10.10: seq=2 ttl=62 time=0.175 ms\n\n--- 10.2.10.10 ping statistics ---\n3 packets transmitted, 3 packets received, 0% packet loss\nround-trip min/avg/max = 0.175/0.195/0.214 ms\n",
         "truncated": false,
         "passed": true
       },

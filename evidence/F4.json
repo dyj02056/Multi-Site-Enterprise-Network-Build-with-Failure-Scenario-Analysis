@@ -1,7 +1,7 @@
 {
   "scenarioId": "F4",
-  "ranAt": "2026-12-16T07:28:19.512Z",
-  "env": "codespaces:8b5caf1",
+  "ranAt": "2026-12-16T08:47:31.772Z",
+  "env": "codespaces:ba9e0b0",
   "phases": {
     "baseline": [
       {
@@ -27,7 +27,7 @@
         "node": "hq-h20",
         "cmd": "ping -c 3 -W 2 10.1.30.10",
         "code": 0,
-        "output": "PING 10.1.30.10 (10.1.30.10): 56 data bytes\n64 bytes from 10.1.30.10: seq=0 ttl=63 time=0.334 ms\n64 bytes from 10.1.30.10: seq=1 ttl=63 time=0.111 ms\n64 bytes from 10.1.30.10: seq=2 ttl=63 time=0.128 ms\n\n--- 10.1.30.10 ping statistics ---\n3 packets transmitted, 3 packets received, 0% packet loss\nround-trip min/avg/max = 0.111/0.191/0.334 ms\n",
+        "output": "PING 10.1.30.10 (10.1.30.10): 56 data bytes\n64 bytes from 10.1.30.10: seq=0 ttl=63 time=0.202 ms\n64 bytes from 10.1.30.10: seq=1 ttl=63 time=0.125 ms\n64 bytes from 10.1.30.10: seq=2 ttl=63 time=0.126 ms\n\n--- 10.1.30.10 ping statistics ---\n3 packets transmitted, 3 packets received, 0% packet loss\nround-trip min/avg/max = 0.125/0.151/0.202 ms\n",
         "truncated": false,
         "passed": true
       },
@@ -65,7 +65,7 @@
         "node": "hq-h20",
         "cmd": "ping -c 3 -W 2 10.1.30.10",
         "code": 0,
-        "output": "PING 10.1.30.10 (10.1.30.10): 56 data bytes\n64 bytes from 10.1.30.10: seq=0 ttl=63 time=0.145 ms\n64 bytes from 10.1.30.10: seq=1 ttl=63 time=0.129 ms\n64 bytes from 10.1.30.10: seq=2 ttl=63 time=0.131 ms\n\n--- 10.1.30.10 ping statistics ---\n3 packets transmitted, 3 packets received, 0% packet loss\nround-trip min/avg/max = 0.129/0.135/0.145 ms\n",
+        "output": "PING 10.1.30.10 (10.1.30.10): 56 data bytes\n64 bytes from 10.1.30.10: seq=0 ttl=63 time=0.142 ms\n64 bytes from 10.1.30.10: seq=1 ttl=63 time=0.129 ms\n64 bytes from 10.1.30.10: seq=2 ttl=63 time=0.123 ms\n\n--- 10.1.30.10 ping statistics ---\n3 packets transmitted, 3 packets received, 0% packet loss\nround-trip min/avg/max = 0.123/0.131/0.142 ms\n",
         "truncated": false,
         "passed": true
       },
@@ -103,7 +103,7 @@
         "node": "hq-h20",
         "cmd": "ping -c 3 -W 2 10.1.30.10",
         "code": 0,
-        "output": "PING 10.1.30.10 (10.1.30.10): 56 data bytes\n64 bytes from 10.1.30.10: seq=0 ttl=63 time=0.142 ms\n64 bytes from 10.1.30.10: seq=1 ttl=63 time=0.126 ms\n64 bytes from 10.1.30.10: seq=2 ttl=63 time=0.124 ms\n\n--- 10.1.30.10 ping statistics ---\n3 packets transmitted, 3 packets received, 0% packet loss\nround-trip min/avg/max = 0.124/0.130/0.142 ms\n",
+        "output": "PING 10.1.30.10 (10.1.30.10): 56 data bytes\n64 bytes from 10.1.30.10: seq=0 ttl=63 time=0.152 ms\n64 bytes from 10.1.30.10: seq=1 ttl=63 time=0.129 ms\n64 bytes from 10.1.30.10: seq=2 ttl=63 time=0.121 ms\n\n--- 10.1.30.10 ping statistics ---\n3 packets transmitted, 3 packets received, 0% packet loss\nround-trip min/avg/max = 0.121/0.134/0.152 ms\n",
         "truncated": false,
         "passed": true
       },
