@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { loadLabConfig } from './load';
 import { validateLab } from './checks';
-import { loadScenarios, type Scenario } from '../../src/lib/scenario';
+import type { Scenario } from '../../src/lib/scenario';
+import { loadScenarios } from '../../src/lib/scenario-fs';
 
 const LAB = fileURLToPath(new URL('../../lab', import.meta.url));
 const read = (rel: string) => readFileSync(path.join(LAB, rel), 'utf8').replace(/\r\n/g, '\n');

@@ -11,7 +11,7 @@
   "recover": [
     {
       "node": "hq-r",
-      "cmd": "ip link set eth1 up; ip route replace default via 198.51.100.2; sleep 5; swanctl --initiate --child gre-br1 >/dev/null 2>&1 || true; swanctl --initiate --child gre-br2 >/dev/null 2>&1 || true; sleep 30"
+      "cmd": "ip link set eth1 up; ip route replace default via 198.51.100.2; sleep 5; swanctl --list-sas 2>/dev/null | grep -q \"^to-br1.*ESTABLISHED\" || swanctl --initiate --child gre-br1 --timeout 10 >/dev/null 2>&1 || true; swanctl --list-sas 2>/dev/null | grep -q \"^to-br2.*ESTABLISHED\" || swanctl --initiate --child gre-br2 --timeout 10 >/dev/null 2>&1 || true; sleep 30"
     }
   ],
   "probes": [

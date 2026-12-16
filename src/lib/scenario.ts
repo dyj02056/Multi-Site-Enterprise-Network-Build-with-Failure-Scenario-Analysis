@@ -40,6 +40,10 @@ export interface Scenario {
   prevention: string;
 }
 
+export const NODES: readonly string[] = [
+  'hq-r', 'br1-r', 'br2-r', 'isp-r', 'hq-sw', 'br1-sw', 'br2-sw',
+  'hq-h10', 'hq-h20', 'hq-srv30', 'br1-h10', 'br1-h20', 'br2-h10', 'br2-h20',
+];
 const IDS: readonly string[] = ['F1', 'F2', 'F3', 'F4', 'F5'];
 const CHECKS: readonly string[] = ['ipUnique', 'subnetOverlap', 'ospfCoverage', 'ospfTimers', 'ipsecPeerMatch', 'aclOrder', 'natExemption', 'vlanTrunk'];
 
@@ -57,21 +61,26 @@ export function parseScenario(raw: unknown): Scenario {
     if (typeof v !== 'string' || v === '') throw new Error(`${p}: ${where}${k} must be a non-empty string`);
     return v;
   };
+  const nodeOf = (o: Obj, where: string): string => {
+    const n = str(o, 'node', where);
+    if (!NODES.includes(n)) throw new Error(`${p}: ${where}node "${n}" is not a lab node`);
+    return n;
+  };
   const arr = (k: string, min: number): unknown[] => {
     const v = raw[k];
     if (!Array.isArray(v)) throw new Error(`${p}: ${k} must be an array`);
-    if (v.length < min) throw new Error(`${p}: ${k} must have at least ${min} entries`);
+    if (v.length < min) throw new Error(`${p}: ${k} must have at least ${min} ${min === 1 ? 'entry' : 'entries'}`);
     return v;
   };
   const steps = (k: string): Step[] =>
     arr(k, 1).map((s, i) => {
       if (!isObj(s)) throw new Error(`${p}: ${k}[${i}] must be an object`);
-      return { node: str(s, 'node', `${k}[${i}].`), cmd: str(s, 'cmd', `${k}[${i}].`) };
+      return { node: nodeOf(s, `${k}[${i}].`), cmd: str(s, 'cmd', `${k}[${i}].`) };
     });
   const probes: Probe[] = arr('probes', 3).map((s, i) => {
     if (!isObj(s)) throw new Error(`${p}: probes[${i}] must be an object`);
     const w = `probes[${i}].`;
-    const probe: Probe = { name: str(s, 'name', w), node: str(s, 'node', w), cmd: str(s, 'cmd', w) };
+    const probe: Probe = { name: str(s, 'name', w), node: nodeOf(s, w), cmd: str(s, 'cmd', w) };
     for (const k of ['expectContains', 'expectNotContains'] as const) {
       if (s[k] !== undefined) probe[k] = str(s, k, w);
     }
@@ -82,7 +91,7 @@ export function parseScenario(raw: unknown): Scenario {
     const sf = raw.staticFault;
     if (!isObj(sf)) throw new Error(`${p}: staticFault must be an object or null`);
     if (typeof sf.expectCheck !== 'string' || !CHECKS.includes(sf.expectCheck)) throw new Error(`${p}: staticFault.expectCheck must be a known check id`);
-    if (!Array.isArray(sf.edits) || sf.edits.length < 1) throw new Error(`${p}: staticFault.edits must have at least 1 entries`);
+    if (!Array.isArray(sf.edits) || sf.edits.length < 1) throw new Error(`${p}: staticFault.edits must have at least 1 entry`);
     const edits = sf.edits.map((e: unknown, i: number) => {
       if (!isObj(e)) throw new Error(`${p}: staticFault.edits[${i}] must be an object`);
       const w = `staticFault.edits[${i}].`;
@@ -103,25 +112,4 @@ export function parseScenario(raw: unknown): Scenario {
     fix: str(raw, 'fix', ''),
     prevention: str(raw, 'prevention', ''),
   };
-}
-
-// fs/path are resolved lazily so this module stays importable from any bundle context.
-function nodeMods() {
-  const fs = process.getBuiltinModule('node:fs');
-  const path = process.getBuiltinModule('node:path');
-  return { fs, path };
-}
-
-export function loadScenarios(dir?: string): Scenario[] {
-  const { fs, path } = nodeMods();
-  const d = dir ?? path.join(process.cwd(), 'scenarios');
-  return fs
-    .readdirSync(d)
-    .filter((f) => /^F\d+\.json$/.test(f))
-    .map((f) => parseScenario(JSON.parse(fs.readFileSync(path.join(d, f), 'utf8'))))
-    .sort((a, b) => a.id.localeCompare(b.id));
-}
-
-export function getScenario(id: string): Scenario | undefined {
-  return loadScenarios().find((s) => s.id === id);
 }
