@@ -27,8 +27,8 @@ sed -i -e 's/^zebra=.*/zebra=yes/' -e 's/^ospfd=.*/ospfd=yes/' /etc/frr/daemons
 ipsec_setup() {
   mkdir -p /etc/swanctl && cp /lab/swanctl.conf /etc/swanctl/swanctl.conf || { echo "IPSEC SETUP FAILED: copy swanctl.conf" >&2; return 1; }
   if ! pgrep charon >/dev/null; then
-    CH=$(ls /usr/lib/ipsec/charon /usr/libexec/ipsec/charon 2>/dev/null | head -n1 || true)
-    [ -n "$CH" ] || { echo "IPSEC SETUP FAILED: charon binary not found (checked /usr/lib/ipsec, /usr/libexec/ipsec)" >&2; return 1; }
+    CH=$(ls /usr/lib/strongswan/charon /usr/lib/ipsec/charon /usr/libexec/ipsec/charon 2>/dev/null | head -n1 || true)
+    [ -n "$CH" ] || { echo "IPSEC SETUP FAILED: charon binary not found (checked /usr/lib/strongswan, /usr/lib/ipsec, /usr/libexec/ipsec)" >&2; return 1; }
     "$CH" >/var/log/charon.log 2>&1 &
   fi
   for i in 1 2 3 4 5 6 7 8 9 10; do [ -S /var/run/charon.vici ] && break; sleep 1; done
