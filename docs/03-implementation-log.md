@@ -4,3 +4,4 @@
 - 판단: Exec/ProbeResult/Evidence 는 `harness/types.ts`(타입 전용)로 분리(02-analysis-design).
 - 판단: `.gitattributes` `* text=auto eol=lf`, loadLabConfig는 CRLF를 LF로 정규화(Windows에서 다중행 치환 안정화).
 - Task 1 완료: 스켈레톤+스모크 (6c99469), 리뷰 통과. 남은 사항: Playwright 브라우저 미설치(Task 7에서 설치).
+- Task 2 완료: 검증기 (afb410c), 리뷰 통과. Minor는 Task 3에 병합.
