@@ -30,10 +30,11 @@ describe('watchtek.clab.yml', () => {
   it('is named watchtek', () => {
     expect(clab()).toMatch(/^name: watchtek$/m);
   });
-  it('defines exactly the 14 nodes of ipplan.json', () => {
+  it('defines the 14 nodes of ipplan.json plus the mon service node', () => {
     const plan = loadLabConfig(LAB).ipplan.devices.map((d) => d.name);
-    expect([...nodeNames()].sort()).toEqual([...NODES].sort());
-    expect([...nodeNames()].sort()).toEqual([...plan].sort());
+    expect([...nodeNames()].filter((n) => n !== 'mon').sort()).toEqual([...NODES].sort());
+    expect([...nodeNames()].filter((n) => n !== 'mon').sort()).toEqual([...plan].sort());
+    expect(nodeNames()).toContain('mon');
   });
   it('uses the built node image for routers/switches and alpine for hosts', () => {
     const c = clab();
@@ -63,7 +64,7 @@ describe('watchtek.clab.yml', () => {
     for (const [a, b] of links()) for (const e of [a, b]) expect(NODES).toContain(e.split(':')[0]);
   });
   it('mounts per-node config that exists on disk', () => {
-    for (const m of clab().matchAll(/\[(devices\/[^:\]]+):/g)) expect(existsSync(path.join(LAB, m[1])), m[1]).toBe(true);
+    for (const m of clab().matchAll(/\[((?:devices|monitor)\/[^:\]]+):/g)) expect(existsSync(path.join(LAB, m[1])), m[1]).toBe(true);
   });
 });
 

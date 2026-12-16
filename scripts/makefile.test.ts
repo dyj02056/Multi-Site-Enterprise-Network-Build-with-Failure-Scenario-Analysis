@@ -22,7 +22,7 @@ describe('환경/배포 설정', () => {
   it('Makefile .PHONY 에 모든 타깃이 선언된다', () => {
     const mk = read('Makefile');
     const phony = mk.match(/^\.PHONY:(.*)$/m)?.[1] ?? '';
-    for (const t of ['up', 'down', 'scenarios', 'validate', 'web', 'preflight', 'all-evidence']) {
+    for (const t of ['up', 'down', 'scenarios', 'validate', 'web', 'preflight', 'all-evidence', 'monitor', 'monitor-evidence']) {
       expect(phony.split(/\s+/)).toContain(t);
       expect(mk).toMatch(new RegExp(`^${t}:`, 'm'));
     }

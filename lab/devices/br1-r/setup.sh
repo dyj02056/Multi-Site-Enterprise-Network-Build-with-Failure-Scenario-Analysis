@@ -30,3 +30,13 @@ ipsec_setup() {
   swanctl --load-all || { echo "IPSEC SETUP FAILED: swanctl --load-all" >&2; return 1; }
 }
 ipsec_setup || echo "IPSEC SETUP FAILED: see messages above and /var/log/charon.log" >&2
+# Monitoring (N-2): snmpd (loopback, read-only). Failures are logged and never abort bring-up.
+mkdir -p /var/lib/net-snmp
+pgrep snmpd >/dev/null 2>&1 || snmpd -C -c /lab/snmpd.conf -Lf /var/log/snmpd.log -p /var/run/snmpd.pid \
+  || echo "SNMPD START FAILED: see /var/log/snmpd.log" >&2
+# NetFlow v9 export of the LAN VLANs to the collector (mon node, mgmt network).
+COLLECTOR=172.20.20.100:2055
+for v in 10 20; do
+  pgrep -f "softflowd.*vlan$v " >/dev/null 2>&1 || softflowd -i vlan$v -n $COLLECTOR -v 9 -t maxlife=10 -p /var/run/softflowd-vlan$v.pid -c /var/run/softflowd-vlan$v.ctl \
+    || echo "SOFTFLOWD START FAILED: vlan$v" >&2
+done

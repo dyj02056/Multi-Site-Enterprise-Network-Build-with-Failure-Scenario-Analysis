@@ -10,3 +10,7 @@ ip link set eth3 up; ip addr replace 198.51.100.9/30 dev eth3   # br2-r
 ip route replace 198.51.100.0/30 dev eth1
 ip route replace 198.51.100.4/30 dev eth2
 ip route replace 198.51.100.8/30 dev eth3
+# Monitoring (N-2): snmpd (loopback, read-only). Failures are logged and never abort bring-up.
+mkdir -p /var/lib/net-snmp
+pgrep snmpd >/dev/null 2>&1 || snmpd -C -c /lab/snmpd.conf -Lf /var/log/snmpd.log -p /var/run/snmpd.pid \
+  || echo "SNMPD START FAILED: see /var/log/snmpd.log" >&2

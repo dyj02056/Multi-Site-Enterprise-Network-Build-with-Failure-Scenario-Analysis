@@ -183,9 +183,11 @@ export function parseMonitorScenario(raw: unknown): MonitorScenario {
   need(isStr(o.id) && /^M\d+$/.test(o.id), 'monitor scenario.id must match M<number>');
   for (const k of ['title', 'summary', 'rootCause', 'fix', 'prevention']) need(isStr(o[k]) && o[k] !== '', `${o.id}.${k}`);
   need(isNum(o.settleSec) && o.settleSec >= 0, `${o.id}.settleSec`);
-  need(isObj(o.expect) && Array.isArray(o.expect.firing) && o.expect.firing.length > 0, `${o.id}.expect.firing`);
-  for (const [i, f] of (o.expect.firing as unknown[]).entries()) need(isObj(f) && isStr(f.rule) && isStr(f.link), `${o.id}.expect.firing[${i}]`);
-  need(o.expect.topTalker === undefined || isStr(o.expect.topTalker), `${o.id}.expect.topTalker`);
+  need(isObj(o.expect), `${o.id}.expect`);
+  const ex = o.expect as Obj;
+  need(Array.isArray(ex.firing) && ex.firing.length > 0, `${o.id}.expect.firing`);
+  for (const [i, f] of (ex.firing as unknown[]).entries()) need(isObj(f) && isStr(f.rule) && isStr(f.link), `${o.id}.expect.firing[${i}]`);
+  need(ex.topTalker === undefined || isStr(ex.topTalker), `${o.id}.expect.topTalker`);
   return {
     id: o.id as string,
     title: o.title as string,
