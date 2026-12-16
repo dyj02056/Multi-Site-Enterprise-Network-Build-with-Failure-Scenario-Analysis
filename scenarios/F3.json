@@ -42,7 +42,7 @@
     {
       "name": "hq-r 지사2 ESP SA (INSTALLED)",
       "node": "hq-r",
-      "cmd": "swanctl --list-sas --child gre-br2 | grep INSTALLED",
+      "cmd": "swanctl --list-sas | grep gre-br2 | grep INSTALLED",
       "expectContains": "INSTALLED"
     },
     {
