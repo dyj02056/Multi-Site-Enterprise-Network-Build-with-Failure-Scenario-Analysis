@@ -298,31 +298,34 @@ export const firing = (alerts: Alert[]): Alert[] => alerts.filter((a) => a.state
 /* ---------- collector command builders / parsers ---------- */
 
 const SAFE = /^[A-Za-z0-9._-]+$/;
-/** SNMP poll of one interface twice, `intervalSec` apart, plus IPsec SA count for tunnels. */
+/**
+ * SNMP poll of one interface twice, `intervalSec` apart, plus IPsec SA count for tunnels.
+ * The time base is the agent's own sysUpTime, fetched in the SAME request as the counters, so the
+ * rate is not skewed by the latency of the snmpget calls.
+ */
 export function buildPollCommand(link: LinkDef, cfg: MonitorConfig): string {
   for (const v of [link.ifName, cfg.snmp.community, link.saChild ?? 'x']) need(SAFE.test(v), `unsafe value in poll command: ${v}`);
   const g =
-    `snmpget -v2c -c ${cfg.snmp.community} -Oqev 127.0.0.1:${cfg.snmp.port} ` +
+    `snmpget -v2c -c ${cfg.snmp.community} -Oqevt 127.0.0.1:${cfg.snmp.port} DISMAN-EVENT-MIB::sysUpTimeInstance ` +
     ['ifOperStatus', 'ifHCInOctets', 'ifHCOutOctets', 'ifInErrors', 'ifOutErrors', 'ifInUcastPkts', 'ifOutUcastPkts']
       .map((o) => `IF-MIB::${o}.$IDX`).join(' ');
   const parts = [
     `IDX=$(cat /sys/class/net/${link.ifName}/ifindex)`,
     `G() { ${g} 2>&1 | tr '\\n' ' '; echo; }`,
-    `U() { cut -d' ' -f1 /proc/uptime; }`,
-    `echo "T1 $(U)"`, `echo "V1 $(G)"`, `sleep ${cfg.intervalSec}`, `echo "T2 $(U)"`, `echo "V2 $(G)"`,
+    `echo "V1 $(G)"`, `sleep ${cfg.intervalSec}`, `echo "V2 $(G)"`,
   ];
   if (link.saChild) parts.push(`echo "S $(swanctl --list-sas 2>/dev/null | grep ${link.saChild} | grep -c INSTALLED)"`);
   return parts.join('; ');
 }
 
-interface Counters { oper: number; inOct: number; outOct: number; inErr: number; outErr: number; inPk: number; outPk: number }
-export interface Poll { t1: number; t2: number; v1: Counters; v2: Counters; sa: number | null }
+interface Counters { ticks: number; oper: number; inOct: number; outOct: number; inErr: number; outErr: number; inPk: number; outPk: number }
+export interface Poll { v1: Counters; v2: Counters; sa: number | null }
 
 function counters(line: string | undefined): Counters {
   const nums = (line ?? '').trim().split(/\s+/).map(Number);
-  need(nums.length === 7 && nums.every((n) => Number.isFinite(n)), `unparseable SNMP reply: "${line ?? ''}"`);
-  const [oper, inOct, outOct, inErr, outErr, inPk, outPk] = nums;
-  return { oper, inOct, outOct, inErr, outErr, inPk, outPk };
+  need(nums.length === 8 && nums.every((n) => Number.isFinite(n)), `unparseable SNMP reply: "${line ?? ''}"`);
+  const [ticks, oper, inOct, outOct, inErr, outErr, inPk, outPk] = nums;
+  return { ticks, oper, inOct, outOct, inErr, outErr, inPk, outPk };
 }
 export function parsePoll(stdout: string): Poll {
   const m = new Map<string, string>();
@@ -330,14 +333,11 @@ export function parsePoll(stdout: string): Poll {
     const i = l.indexOf(' ');
     if (i > 0) m.set(l.slice(0, i), l.slice(i + 1));
   }
-  const t1 = Number(m.get('T1'));
-  const t2 = Number(m.get('T2'));
-  need(Number.isFinite(t1) && Number.isFinite(t2), 'poll: missing uptime stamps');
   const s = m.get('S');
-  return { t1, t2, v1: counters(m.get('V1')), v2: counters(m.get('V2')), sa: s === undefined ? null : Number(s) > 0 ? 1 : 0 };
+  return { v1: counters(m.get('V1')), v2: counters(m.get('V2')), sa: s === undefined ? null : Number(s) > 0 ? 1 : 0 };
 }
 export function computeSample(link: LinkDef, p: Poll, cfg: MonitorConfig): LinkSample {
-  const dt = p.t2 - p.t1;
+  const dt = (p.v2.ticks - p.v1.ticks) / 100; // sysUpTime is in 1/100 s
   const inBps = bitsPerSec(p.v1.inOct, p.v2.inOct, dt);
   const outBps = bitsPerSec(p.v1.outOct, p.v2.outOct, dt);
   return {
@@ -350,14 +350,15 @@ export function computeSample(link: LinkDef, p: Poll, cfg: MonitorConfig): LinkS
 }
 export const unknownSample = (id: string): LinkSample => ({ id, up: null, utilPct: null, errPct: null, sa: null });
 
-/** nfdump `-s srcip/bytes -o csv` output -> top talkers. Column positions come from the header line. */
+/** nfdump `-s srcip/bytes -o csv` output (nfdump 1.7: column `byt`; older: `ibyt`) -> top talkers. Column positions come from the header line. */
 export function parseNfdumpTop(csv: string, n: number): TopTalker[] {
   const lines = csv.split('\n').map((l) => l.trim()).filter(Boolean);
-  const hi = lines.findIndex((l) => l.split(',').includes('val') && l.split(',').includes('ibyt'));
-  need(hi >= 0, 'nfdump csv: header with val/ibyt not found');
+  const isHead = (l: string) => l.split(',').includes('val') && (l.split(',').includes('byt') || l.split(',').includes('ibyt'));
+  const hi = lines.findIndex(isHead);
+  need(hi >= 0, 'nfdump csv: header with val and byt/ibyt not found');
   const head = lines[hi].split(',');
   const iv = head.indexOf('val');
-  const ib = head.indexOf('ibyt');
+  const ib = head.includes('byt') ? head.indexOf('byt') : head.indexOf('ibyt');
   const rows: TopTalker[] = [];
   for (const l of lines.slice(hi + 1)) {
     const c = l.split(',');

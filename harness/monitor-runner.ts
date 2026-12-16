@@ -57,7 +57,7 @@ export async function runMonitorScenario(
     await sleep(cfg.flowWaitSec);
     let topTalkers: TopTalker[] = [];
     try {
-      const r = await exec('mon', `nfdump -R /var/nfcapd -s srcip/bytes -n ${cfg.topN} -o csv 2>&1`);
+      const r = await exec('mon', `nfdump -R /var/nfcapd -s srcip/bytes -n ${cfg.topN} -o csv 'src net 10.0.0.0/8' 2>&1`);
       topTalkers = parseNfdumpTop(r.stdout, cfg.topN);
     } catch (e) {
       if (s.expect.topTalker) errors.push(`top-N: ${msg(e)}`); // other scenarios do not depend on flows

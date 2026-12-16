@@ -69,7 +69,7 @@ describe('runMonitorScenario with a fake lab', () => {
   });
   it('a lab that never shows the symptom fails the checks instead of faking success', async () => {
     const noop: Exec = async (node, cmd) => {
-      if (cmd.startsWith('IDX=')) return { code: 0, stdout: 'T1 1\nV1 1 0 0 0 0 0 0\nT2 11\nV2 1 0 0 0 0 0 0\nS 1\n' };
+      if (cmd.startsWith('IDX=')) return { code: 0, stdout: 'V1 100 1 0 0 0 0 0 0\nV2 1100 1 0 0 0 0 0 0\nS 1\n' };
       return { code: 0, stdout: '' };
     };
     const ev = await runMonitorScenario(byId('M1'), cfg, th, noop, opts);

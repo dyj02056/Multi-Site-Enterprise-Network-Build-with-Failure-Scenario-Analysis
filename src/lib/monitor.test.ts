@@ -81,6 +81,8 @@ describe('poll command / parser', () => {
     const c = buildPollCommand(cfg.links[0], cfg);
     expect(c).toContain('-c labonly-ro');
     expect(c).toContain('IF-MIB::ifHCInOctets.$IDX');
+    expect(c).toContain('sysUpTimeInstance'); // time base comes from the agent, same request as the counters
+    expect(c).not.toContain('/proc/uptime');
     expect(c).toContain('/sys/class/net/eth1/ifindex');
     expect(c).not.toContain('swanctl');
     expect(buildPollCommand(cfg.links.find((l) => l.id === 'tun-br2')!, cfg)).toContain('grep gre-br2 | grep -c INSTALLED');
@@ -88,28 +90,33 @@ describe('poll command / parser', () => {
   it('rejects unsafe interface names', () => {
     expect(() => buildPollCommand({ ...cfg.links[0], ifName: 'eth1; rm -rf /' }, cfg)).toThrow(/unsafe/);
   });
-  const out = (o: { oper2?: number; out2?: number; err2?: number; sa?: number }) =>
-    ['T1 100.00', 'V1 1 1000 1000 0 0 10 10', 'T2 110.00', `V2 ${o.oper2 ?? 1} 1000 ${o.out2 ?? 1000} ${o.err2 ?? 0} 0 10 10`, ...(o.sa === undefined ? [] : [`S ${o.sa}`])].join('\n');
+  // V = sysUpTime(1/100 s) oper inOct outOct inErr outErr inPk outPk ; the two reads are 10.00 s apart
+  const out = (o: { oper2?: number; out2?: number; err2?: number; sa?: number; ticks2?: number }) =>
+    ['V1 10000 1 1000 1000 0 0 10 10', `V2 ${o.ticks2 ?? 11000} ${o.oper2 ?? 1} 1000 ${o.out2 ?? 1000} ${o.err2 ?? 0} 0 10 10`, ...(o.sa === undefined ? [] : [`S ${o.sa}`])].join('\n');
   it('computes utilisation from two counter reads', () => {
     // 12_500_000 bytes in 10 s = 10 Mbit/s = 100 % of 10 Mbit/s
     const smp = computeSample(cfg.links[0], parsePoll(out({ out2: 1000 + 12_500_000 })), cfg);
     expect(smp).toMatchObject({ id: 'hq-wan', up: true, utilPct: 100, errPct: 0, sa: null });
+  });
+  it('uses the agent time base: a 20 s gap halves the rate', () => {
+    const smp = computeSample(cfg.links[0], parsePoll(out({ out2: 1000 + 12_500_000, ticks2: 12000 })), cfg);
+    expect(smp.utilPct).toBe(50);
   });
   it('reports link down and SA state', () => {
     const smp = computeSample(cfg.links.find((l) => l.id === 'tun-br2')!, parsePoll(out({ oper2: 2, sa: 0 })), cfg);
     expect(smp).toMatchObject({ up: false, sa: false });
   });
   it('rejects garbage', () => {
-    expect(() => parsePoll('T1 1\nT2 2\nV1 Timeout: No Response\nV2 1 2 3 4 5 6 7')).toThrow(/unparseable/);
-    expect(() => parsePoll('nothing')).toThrow(/uptime/);
+    expect(() => parsePoll('V1 Timeout: No Response\nV2 1 2 3 4 5 6 7 8')).toThrow(/unparseable/);
+    expect(() => parsePoll('nothing')).toThrow(/unparseable/);
   });
 });
 
 describe('nfdump top-N parser', () => {
   const csv = [
-    'ts,te,td,val,fl,flP,ipkt,ipktP,ibyt,ibytP,ipps,ipbps,ibpp',
-    '2026-01-01 00:00:00,2026-01-01 00:00:10,10,10.2.10.10,3,50,900,90,9000000,95,90,7200000,10000',
-    '2026-01-01 00:00:00,2026-01-01 00:00:10,10,10.1.10.10,2,30,100,10,40000,5,10,32000,400',
+    'ts,te,td,pr,val,fl,flP,pkt,pktP,byt,bytP,pps,bps,bpp', // nfdump 1.7.6 header, as seen in the real lab
+    '2026-01-01 00:00:00,2026-01-01 00:00:10,10,any,10.2.10.10,3,50,900,90,9000000,95,90,7200000,10000',
+    '2026-01-01 00:00:00,2026-01-01 00:00:10,10,any,10.1.10.10,2,30,100,10,40000,5,10,32000,400',
     'Summary',
     'flows,bytes,packets',
     '5,9040000,1000',
@@ -117,6 +124,9 @@ describe('nfdump top-N parser', () => {
   it('sorts by bytes and ignores summary lines', () => {
     expect(parseNfdumpTop(csv, 5)).toEqual([{ ip: '10.2.10.10', bytes: 9_000_000 }, { ip: '10.1.10.10', bytes: 40_000 }]);
     expect(parseNfdumpTop(csv, 1)).toHaveLength(1);
+  });
+  it('still accepts the older ibyt column name', () => {
+    expect(parseNfdumpTop('val,ibyt\n10.0.0.1,5', 5)).toEqual([{ ip: '10.0.0.1', bytes: 5 }]);
   });
   it('throws without a header', () => {
     expect(() => parseNfdumpTop('garbage', 5)).toThrow(/header/);
