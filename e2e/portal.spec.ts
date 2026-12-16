@@ -136,3 +136,12 @@ for (const p of PAGES) {
     expect(bad).toEqual([]);
   });
 }
+
+test('security headers are set on pages', async ({ request }) => {
+  const res = await request.get('/');
+  const h = res.headers();
+  expect(h['x-content-type-options']).toBe('nosniff');
+  expect(h['x-frame-options']).toBe('DENY');
+  expect(h['referrer-policy']).toBe('strict-origin-when-cross-origin');
+  expect(h['permissions-policy']).toContain('camera=()');
+});
