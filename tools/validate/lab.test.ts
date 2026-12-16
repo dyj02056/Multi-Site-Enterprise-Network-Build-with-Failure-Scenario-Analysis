@@ -121,6 +121,17 @@ describe('fixed rule lines (Task 4 substitutes on these)', () => {
   });
 });
 
+describe('runtime-safety pins', () => {
+  it('hosts/setup.sh is busybox-safe (no "addr replace")', () => {
+    const src = read('devices/hosts/setup.sh');
+    expect(src).not.toMatch(/addr replace/);
+    expect(src).toMatch(/ip addr flush dev eth1/);
+  });
+  it('hq-r swanctl has keyingtries = 0 in both connections', () => {
+    expect(read('devices/hq-r/swanctl.conf').match(/^\s*keyingtries = 0$/gm)).toHaveLength(2);
+  });
+});
+
 describe('Task 2 review follow-ups against the real lab', () => {
   it('ospfTimers: a single bad gre interface among four is flagged on the right side', () => {
     // hq-r gre-br2 hello 10 -> 5: tunnel hq-br2 mismatches; the other three interfaces are the 10/40 majority.

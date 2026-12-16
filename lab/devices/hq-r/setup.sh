@@ -24,6 +24,13 @@ mkdir -p /etc/swanctl && cp /lab/swanctl.conf /etc/swanctl/swanctl.conf
 pgrep charon >/dev/null || { CH=$(ls /usr/lib/ipsec/charon /usr/libexec/ipsec/charon 2>/dev/null | head -n1); "$CH" >/var/log/charon.log 2>&1 & }
 for i in 1 2 3 4 5 6 7 8 9 10; do [ -S /var/run/charon.vici ] && break; sleep 1; done
 swanctl --load-all
+# Branch charon may answer before/after our load: retry initiate (bounded ~30s) until both SAs are ESTABLISHED.
+for i in $(seq 1 15); do
+  [ "$(swanctl --list-sas 2>/dev/null | grep -c ESTABLISHED)" -ge 2 ] && break
+  swanctl --initiate --child gre-br1 >/dev/null 2>&1 || true
+  swanctl --initiate --child gre-br2 >/dev/null 2>&1 || true
+  sleep 2
+done
 # FRR (zebra + ospfd)
 cp /lab/frr.conf /etc/frr/frr.conf
 sed -i -e 's/^zebra=.*/zebra=yes/' -e 's/^ospfd=.*/ospfd=yes/' /etc/frr/daemons
