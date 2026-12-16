@@ -4,7 +4,7 @@
 FROM quay.io/frrouting/frr:10.2.6
 
 RUN apk add --no-cache \
-      strongswan strongswan-swanctl \
+      strongswan \
       nftables iproute2 iputils-ping tcpdump \
  && mkdir -p /lab /etc/swanctl
 
