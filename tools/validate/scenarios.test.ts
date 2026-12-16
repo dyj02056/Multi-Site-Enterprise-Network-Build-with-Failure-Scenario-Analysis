@@ -41,3 +41,18 @@ describe('scenario static faults', () => {
     ]);
   });
 });
+
+describe('scenario probe robustness', () => {
+  // F3 regression: an IPsec probe pinned to a literal IPv4 judged a healthy tunnel as failed
+  // because the live SA addresses differed from the planned ones.
+  it('IPsec state probes do not pin an IPv4 literal', () => {
+    const ipv4 = /\b\d{1,3}(\.\d{1,3}){3}\b/;
+    for (const s of loadScenarios()) {
+      for (const p of s.probes) {
+        if (!/xfrm|swanctl/.test(p.cmd)) continue;
+        expect(p.expectContains ?? '', `${s.id}: ${p.name}`).not.toMatch(ipv4);
+        expect(p.expectNotContains ?? '', `${s.id}: ${p.name}`).not.toMatch(ipv4);
+      }
+    }
+  });
+});

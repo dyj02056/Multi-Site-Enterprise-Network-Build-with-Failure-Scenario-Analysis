@@ -40,10 +40,10 @@
       "expectContains": "ESTABLISHED"
     },
     {
-      "name": "hq-r xfrm 상태(지사2 ESP)",
+      "name": "hq-r 지사2 ESP SA (INSTALLED)",
       "node": "hq-r",
-      "cmd": "ip xfrm state",
-      "expectContains": "198.51.100.10"
+      "cmd": "swanctl --list-sas --child gre-br2 | grep INSTALLED",
+      "expectContains": "INSTALLED"
     },
     {
       "name": "본사-지사2 ping (통제: 장애 중에도 통과할 수 있음)",
